@@ -452,8 +452,7 @@ machines.forEach((car, i) => {
   };
   car.onclick = (e) => {
     if (!dragging || e.detail === 0) {
-      if (current === i) one(".inside").click();
-      else focusModel(i);
+      focusModel(current === i ? -1 : i);
     }
   };
   car.onkeydown = (e) => {
