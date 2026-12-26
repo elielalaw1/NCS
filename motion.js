@@ -55,18 +55,107 @@ const timings = [
 const timeline = document.querySelector(".timeline");
 let playhead = progressOf(story);
 let fleetPosition = progressOf(fleet) * 3;
-function setupFilms() {
-  if (reduced.matches) return;
-  for (const film of films) {
-    if (film.hasAttribute("src")) continue;
+const watch = one(".watch");
+let playback = -1;
+let failed = false;
+let paused = false;
+function prepare(film) {
+  film.muted = true;
+  film.defaultMuted = true;
+  film.playsInline = true;
+  if (!film.hasAttribute("src") || film.error) {
     film.preload = "auto";
     film.src = film.dataset.src;
+    film.load();
   }
 }
+function setupFilms() {
+  if (!reduced.matches) prepare(films[0]);
+}
+function updateWatch() {
+  watch.textContent = paused
+    ? tr("▶ Fortsæt", "▶ Resume")
+    : failed
+      ? tr("↻ Prøv igen", "↻ Retry video")
+      : playback === -1
+        ? tr("▶ Se filmen", "▶ Play film")
+        : tr("Ⅱ Pause", "Ⅱ Pause");
+}
+function stopFilm() {
+  paused = false;
+  if (reduced.matches || story.classList.contains("poster"))
+    story.classList.remove("ready");
+  playback = -1;
+  films.forEach((f) => f.pause());
+  updateWatch();
+}
 function usePoster() {
+  failed = true;
+  stopFilm();
   story.classList.add("poster");
+  story.classList.remove("ready");
   schedule();
 }
+async function playFilm(index) {
+  failed = false;
+  paused = false;
+  playback = index;
+  updateWatch();
+  const film = films[index];
+  prepare(film);
+  if (film.ended) film.currentTime = 0;
+  try {
+    await film.play();
+    if (playback !== index) return;
+    story.classList.add("ready");
+    schedule();
+  } catch (e) {
+    if (playback === index) usePoster();
+  }
+}
+watch.onclick = () => {
+  if (paused) {
+    playFilm(playback);
+    return;
+  }
+  if (playback >= 0) {
+    films[playback].pause();
+    paused = true;
+    updateWatch();
+    schedule();
+    return;
+  }
+  const index = failed || reduced.matches ? 0 : Number(playhead >= 272 / 546);
+  playFilm(index);
+};
+films.forEach((film, i) => {
+  film.addEventListener("ended", () => {
+    if (playback !== i) return;
+    if (i === 0) {
+      playFilm(1);
+      films[1].currentTime = 0;
+    } else {
+      stopFilm();
+      schedule();
+    }
+  });
+  film.addEventListener("timeupdate", () => {
+    if (playback === i) schedule();
+  });
+  film.addEventListener("loadeddata", () => {
+    if (i === 0 && (!reduced.matches || playback >= 0)) {
+      story.classList.add("ready");
+      if (!reduced.matches) prepare(films[1]);
+    }
+  });
+  film.addEventListener("error", () => {
+    if (i === playback || i === 0 || playhead >= 272 / 546) usePoster();
+  });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopFilm();
+});
+one("#lang").addEventListener("click", updateWatch);
 let lastTick = 0;
 function paint(now = performance.now()) {
   const still = reduced.matches || story.classList.contains("poster");
@@ -78,15 +167,27 @@ function paint(now = performance.now()) {
     playhead += (target - playhead) * (1 - Math.exp(-elapsed / 145));
     schedule();
   }
-  const p = playhead;
+  if (
+    playback >= 0 &&
+    story.getBoundingClientRect().bottom < innerHeight * 0.45
+  )
+    stopFilm();
+  const p =
+    playback >= 0
+      ? clamp((films[playback].currentTime * 24 + (playback ? 272 : 0)) / 546)
+      : playhead;
   const frame = Math.round(p * 546);
-  const active = frame < 272 ? 0 : 1;
+  const active = playback >= 0 ? playback : Number(frame >= 272);
+  if (active === 1 && !still && !films[1].hasAttribute("src"))
+    prepare(films[1]);
+  if (active === 1 && films[1].error && !failed) usePoster();
   films.forEach((film, i) => {
-    const visible = !still && active === i && film.readyState >= 2;
+    const visible =
+      (!still || playback >= 0) && active === i && film.readyState >= 2;
     if (visible || still || film.error)
       film.style.opacity = visible ? "1" : "0";
     if (visible) films[1 - i].style.opacity = "0";
-    if (!film.seeking && film.duration && !still) {
+    if (playback < 0 && !film.seeking && film.duration && !still) {
       const local = i ? Math.max(0, frame - 272) : Math.min(frame, 271);
       const time = local / 24;
       if (Math.abs(film.currentTime - time) > 0.018) film.currentTime = time;
@@ -114,6 +215,8 @@ function paint(now = performance.now()) {
     }
   });
   timeline.value = p;
+  if (playback < 0 && active === 0 && films[0].readyState >= 2 && !still)
+    story.classList.add("ready");
   const bounds = fleet.getBoundingClientRect();
 
   if (bounds.top > innerHeight * 1.35 || bounds.bottom < -innerHeight) return;
@@ -241,7 +344,6 @@ reduced.addEventListener("change", () => {
 paint();
 
 for (const film of films) {
-  film.addEventListener("error", usePoster);
   for (const event of ["loadeddata", "seeked"])
     film.addEventListener(event, schedule);
 }

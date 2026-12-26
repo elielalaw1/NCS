@@ -478,3 +478,275 @@ dialog {
     grid-column: 1/-1;
   }
 }
+.watch {
+  position: absolute;
+  bottom: 6%;
+  right: 5%;
+  padding: 12px 18px;
+  font-size: 14px;
+  color: white;
+  border: 1px solid #fff5;
+  border-radius: 32px;
+  background: #15191e77;
+  backdrop-filter: blur(16px);
+  min-height: 44px;
+}
+.story.ready .shot {
+  opacity: 0;
+}
+.cinema {
+  background: #090b0f;
+}
+@media (max-width: 850px) {
+  .header {
+    height: calc(68px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  .header nav {
+    display: none;
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    background: #15181cf5;
+    border-radius: 22px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 14px;
+    z-index: 3;
+  }
+  .header nav.open {
+    display: flex;
+  }
+  .header nav a {
+    padding: 11px 15px;
+  }
+  .menu {
+    display: block;
+    color: white;
+    padding: 8px 14px;
+    min-height: 44px;
+  }
+  .brand {
+    font-size: 10px;
+    letter-spacing: 0;
+    gap: 10px;
+  }
+  .story {
+    height: 385svh;
+  }
+  .fleet {
+    height: 310svh;
+  }
+  .cinema,
+  .showroom {
+    height: 100svh;
+  }
+  .cinema .film {
+    height: min(110vw, 59svh);
+    top: 52%;
+    transform: translateY(-50%);
+    object-fit: cover;
+    mask-image: linear-gradient(transparent, #000 22%, #000 77%, transparent);
+    -webkit-mask-image: linear-gradient(
+      transparent,
+      #000 22%,
+      #000 77%,
+      transparent
+    );
+  }
+  .cinema .shade {
+    background: linear-gradient(
+      #07090c77,
+      transparent 39%,
+      transparent 62%,
+      #07090c88
+    );
+  }
+  .cue.opening,
+  .cue.closing {
+    font-size: clamp(34px, 10.5vw, 62px);
+    top: 15%;
+    letter-spacing: -0.06em;
+    inset-inline: 5%;
+    line-height: 1.04;
+  }
+  .cue.arrival,
+  .cue.cabin,
+  .cue.road {
+    top: 12%;
+    bottom: auto;
+    text-align: center;
+    inset-inline: 6%;
+  }
+  .cue b {
+    display: block;
+    letter-spacing: -0.05em;
+    line-height: 1.06;
+    font-weight: 500;
+    text-wrap: balance;
+    font-size: clamp(28px, 8.5vw, 48px);
+  }
+  .cue span {
+    color: #c3c6cb;
+  }
+  .dock {
+    bottom: calc(3svh + env(safe-area-inset-bottom));
+    width: min(90%, 420px);
+    justify-content: space-between;
+  }
+  .dock a {
+    padding: 14px 0;
+    font-size: 15px;
+    text-align: center;
+    flex: 1;
+  }
+  .watch {
+    bottom: calc(4svh + 68px + env(safe-area-inset-bottom));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    border: none;
+    background: none;
+    backdrop-filter: none;
+    font-size: 14px;
+  }
+  .showroom {
+    background: radial-gradient(
+      ellipse 96% 28% at 50% 49%,
+      #989fa7,
+      #454b53 45%,
+      #101217 85%
+    );
+    gap: clamp(8px, 1.8svh, 20px);
+  }
+  .showroom h2 {
+    margin: 0;
+    font-size: clamp(26px, 7vw, 46px);
+  }
+  .showroom .description {
+    max-width: 380px;
+    color: #d4d7db;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .vehicles {
+    width: min(110vw, 78svh);
+    height: min(57vw, 35svh);
+  }
+  .chooser button,
+  .controls button {
+    min-height: 44px;
+  }
+  .controls {
+    background: #191c2233;
+  }
+  .showroom .reserve {
+    width: min(86vw, 350px);
+    padding: 16px;
+  }
+  .showroom .facts {
+    max-width: 94%;
+    font-size: 13px;
+    text-align: center;
+  }
+  .editor {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 58px 0;
+  }
+  #tjenester img {
+    grid-row: 1;
+    height: 52vw;
+    max-height: 340px;
+  }
+  .editor h2,
+  .city h2,
+  footer h2 {
+    font-size: clamp(38px, 10vw, 60px);
+    text-wrap: balance;
+    margin: 16px 0 24px;
+  }
+  .editor p,
+  .city p {
+    font-size: 16px;
+  }
+  .city {
+    padding: 56px 5vw;
+    background-image: linear-gradient(#09131ebd, #09131e64), url(cph.webp);
+  }
+  .journeys {
+    padding: 20px;
+    background: #121c27a6;
+  }
+  #trips button {
+    padding: 16px 0;
+  }
+  .quotes {
+    padding: 60px 20px;
+  }
+  blockquote {
+    font-size: clamp(30px, 8vw, 42px);
+    margin: 24px auto;
+    text-wrap: balance;
+  }
+  footer {
+    padding: 60px 0 calc(42px + env(safe-area-inset-bottom));
+  }
+  .footlinks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    font-size: 14px;
+  }
+  dialog {
+    max-height: calc(
+      100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+    );
+    overscroll-behavior: contain;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .cinema .film {
+    height: 100%;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .watch {
+    right: 12px;
+    bottom: 10px;
+    left: auto;
+    transform: none;
+  }
+  .dock {
+    width: 300px;
+    bottom: 8px;
+  }
+  .dock a {
+    padding: 8px;
+  }
+  .cue.opening {
+    top: 24%;
+    font-size: 30px;
+  }
+  .showroom {
+    gap: 3px;
+  }
+  .showroom .description {
+    display: none;
+  }
+  .vehicles {
+    height: 28svh;
+  }
+  .showroom .reserve,
+  .chooser button,
+  .controls button {
+    min-height: 32px;
+    padding: 6px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story,
+  .fleet {
+    height: auto;
+  }
+}
