@@ -792,3 +792,20 @@ dialog {
     width: min(85vw, 42svh);
   }
 }
+.vehicles img:nth-child(3).original {
+  filter: drop-shadow(0 13px 10px #0005);
+}
+.controls .view-mode {
+  font-size: 14px;
+  min-width: 94px;
+  padding: 8px 12px;
+  color: white;
+  background: #ffffff1a;
+}
+.controls .view-mode:hover {
+  color: #111;
+}
+.vehicles img.previous {
+  object-fit: contain;
+  filter: drop-shadow(0 13px 10px #0005);
+}

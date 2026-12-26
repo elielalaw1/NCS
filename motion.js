@@ -130,12 +130,38 @@ const alignment = [
   ],
 ];
 const modelScale = [1.23, 1.16, 1.39];
-const displayed = [4, 4, 4];
+const displayed = [4, 4, 3];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
 const offsets = [0, 0, 0];
 let current = -1,
   manual = 0;
+// US passenger van studio views. Offsets centre the silhouette at the same tyre baseline.
+const blackViews = new Map([
+  [0, ["FR", -2, 11]],
+  [3, ["PS", -82, 8]],
+  [22, ["DR", -75, -3]],
+  [27, ["DP", 16, 33]],
+  [33, ["DS", 82, 8]],
+]);
+const studioAngles = [3, 0, 33, 27, 22];
+let studio = true;
+let photoOffset = 0;
+function galleryMode() {
+  return current === 2 && studio;
+}
+function turn(delta) {
+  if (galleryMode()) photoOffset = (photoOffset + (delta % 5) + 5) % 5;
+  else offsets[current] = (offsets[current] + (delta % 36) + 36) % 36;
+  schedule();
+}
+const modeButton = document.createElement("button");
+modeButton.className = "view-mode";
+controls.querySelector("span").after(modeButton);
+modeButton.onclick = () => {
+  studio = !studio;
+  schedule();
+};
 function source(model, index) {
   return (
     "fleet/" +
@@ -427,6 +453,10 @@ function paint(now = performance.now()) {
     one("[data-car]").textContent =
       tr("Vælg ", "Select ") + names[model] + " ↗";
   }
+  modeButton.hidden = model !== 2;
+  controls.querySelector("span").hidden = model === 2;
+  const modeTitle = studio ? "360° ↗" : tr("Fotos", "Photos");
+  if (modeButton.textContent !== modeTitle) modeButton.textContent = modeTitle;
   const boundary = Math.abs(position - Math.round(position));
   const strength =
     position > 0.5 && position < 2.5
@@ -453,22 +483,58 @@ function paint(now = performance.now()) {
         );
     img.style.opacity = mix;
     if (local < -0.48 || local > 1.48) return;
-    const angle = Math.round(36 * clamp((local - 0.22) / 0.56));
-    const index = (4 + angle + offsets[i]) % 36;
-    const url = source(i, index);
+    const progress = reduced.matches ? 0 : clamp((local - 0.22) / 0.56);
+    const gallery = i === 2 && studio;
+    const photoIndex = (Math.round(progress * 5) + photoOffset) % 5;
+    const index = gallery
+      ? studioAngles[photoIndex]
+      : (4 + Math.round(progress * 36) + offsets[i]) % 36;
+    const url = gallery
+      ? "fleet/black-" + blackViews.get(index)[0] + ".webp"
+      : source(i, index);
     const frame = load(url);
     if (
       frame.complete &&
       frame.naturalWidth &&
       img.getAttribute("src") !== url
     ) {
+      if (
+        i === 2 &&
+        mix > 0.95 &&
+        !reduced.matches &&
+        (gallery || img.classList.contains("original"))
+      ) {
+        const previous = img.cloneNode();
+        previous.removeAttribute("loading");
+        previous.alt = "";
+        previous.classList.add("previous");
+        img.after(previous);
+        previous.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 240,
+          easing: "ease-out",
+        }).onfinish = () => previous.remove();
+        img.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 240,
+          easing: "ease-out",
+        });
+      }
       img.src = url;
       displayed[i] = index;
+      if (i === 2) img.classList.toggle("original", gallery);
     }
-    for (const step of [-1, 1, -2, 2, -3, 3])
-      load(source(i, (index + step + 36) % 36));
+    if (gallery)
+      for (const view of blackViews.values())
+        load("fleet/black-" + view[0] + ".webp");
+    else
+      for (const step of [-1, 1, -2, 2, -3, 3])
+        load(source(i, (index + step + 36) % 36));
     const shift = (local < 0.5 ? 1 : -1) * (1 - mix);
-    const [dx, dy] = alignment[i][displayed[i]];
+    const original =
+      i === 2 &&
+      img.classList.contains("original") &&
+      blackViews.get(displayed[i]);
+    if (i === 2) img.classList.toggle("original", Boolean(original));
+    const [dx, dy] = original ? original.slice(1) : alignment[i][displayed[i]];
     const size = modelScale[i] * (1 - (1 - mix) * 0.18);
     img.style.transform = `translate3d(${shift * 52}%,0,0) scale(${size}) translate(${dx / 19.2}%,${dy / 10.8}%)`;
   });
@@ -499,13 +565,11 @@ tabs.forEach(
       schedule();
     }),
 );
-controls.querySelectorAll("button").forEach(
+controls.querySelectorAll("button:not(.view-mode)").forEach(
   (button, i) =>
     (button.onclick = () => {
       if (current < 0) return;
-      const count = 36;
-      offsets[current] = (offsets[current] + (i ? 1 : -1) + count) % count;
-      schedule();
+      turn(i ? 1 : -1);
     }),
 );
 addEventListener("scroll", schedule, { passive: true });
@@ -531,11 +595,10 @@ surface.onpointerdown = (e) => {
 };
 surface.onpointermove = (e) => {
   if (!surface.hasPointerCapture(e.pointerId) || current < 0) return;
-  const step = 12;
+  const step = galleryMode() ? 64 : 12;
   const delta = Math.trunc((e.clientX - startX) / step);
   if (!delta) return;
-  const n = 36;
-  offsets[current] = (offsets[current] + (delta % n) + n) % n;
+  turn(delta);
   startX += delta * step;
   schedule();
 };
