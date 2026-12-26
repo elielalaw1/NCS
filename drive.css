@@ -1,68 +1,303 @@
+.collection {
+  height: 350svh;
+  background: #111318;
+}
 .salon {
-  transition:
-    background-color 0.6s,
-    color 0.6s;
+  --text: #f7f8fa;
+  --line: #ffffff33;
+  --sub: #c0c6ce;
+  --button: #101214;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: 490px;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  color: var(--text);
+  background: linear-gradient(
+    180deg,
+    #0d1014 0%,
+    #222931 30%,
+    #69727b 57%,
+    #535a62 64%,
+    #20242a 81%,
+    #0c0e11 100%
+  );
+  padding: 0 6vw;
 }
 .salon.day {
-  color: #14171d;
-  background: radial-gradient(ellipse at 50% 45%, white, #ccd1d7);
-}
-.salon.day:before {
-  background: linear-gradient(#c0c6ce, #fafafa);
-}
-.salon.day .chooser,
-.salon.day .controls,
-.salon.day .machine span {
-  background: #ffffff80;
-  color: #111;
-}
-.salon.day .spec {
-  color: #292d35;
-}
-.salon.day .chooseRide {
-  background: #16191d;
-  color: white;
-}
-.salon.day .chooser [aria-pressed="true"] {
-  background: #22262a;
-  color: white;
+  --text: #111317;
+  --sub: #454b52;
+  --line: #1113;
+  --button: white;
+  background: linear-gradient(
+    #f6f7f9,
+    #c4cbd2 45%,
+    #fff 64%,
+    #dae0e5 86%,
+    #eff1f3
+  );
 }
 .glow {
-  pointer-events: none;
   position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  width: 65%;
+  inset: 0 auto auto 0;
+  width: 70%;
   height: 72%;
-  background: radial-gradient(ellipse, #daeaff59, transparent 65%);
-  transform: translate(28%, 15%);
+  pointer-events: none;
+  background: radial-gradient(ellipse, #ecf4ff4a, transparent 67%);
+  transform: translate(24%, 18%);
   transition: transform 0.28s ease-out;
+  z-index: -1;
 }
+.salonHead,
+.salonFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: auto;
+}
+.salonHead {
+  height: clamp(72px, 11svh, 116px);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.salonHead small {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.salon .chooser,
+.salon .controls {
+  display: flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0;
+}
+.salon .chooser {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 30px;
+}
+.salon .chooser button,
 .lightSwitch {
-  border-radius: 40px;
-  border: 1px solid #9299a0a6;
   color: inherit;
-  padding: 14px 22px;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.salon .chooser button {
+  opacity: 0.55;
+  border-bottom: 1px solid transparent;
+}
+.salon .chooser [aria-pressed="true"] {
+  color: inherit;
+  background: none;
+  opacity: 1;
+  border-color: currentColor;
+}
+.turntable {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+}
+.salon h2 {
+  position: absolute;
+  inset: 5% 0 auto;
+  text-align: center;
+  letter-spacing: -0.08em;
+  font-size: min(24vw, 33svh);
+  font-weight: 600;
+  line-height: 1;
+  color: #fff4;
+  user-select: none;
+  pointer-events: none;
+}
+.salon[data-focus="1"] h2 {
+  font-size: min(20vw, 30svh);
+}
+.salon.day h2 {
+  color: #fff9;
+}
+.machine {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.machine:active {
+  cursor: grabbing;
+}
+.machine img {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(97vw, 110svh);
+  height: auto;
+  max-height: 106%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 13px 10px #0005);
+}
+.machine:last-child {
+  opacity: 0;
+}
+.salon .controls {
+  justify-self: center;
+  gap: 22px;
+  margin-bottom: 2vh;
+}
+.salon .controls button {
+  font-size: 22px;
+  min-width: 46px;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  padding: 0;
+  color: inherit;
+}
+.salon .controls button:hover {
+  background: #ffffff24;
+}
+.salon .controls span {
   font-size: 14px;
 }
-.lightSwitch {
-  position: absolute;
-  right: 5%;
-  top: clamp(60px, 8vh, 112px);
+.salonFoot {
+  padding: clamp(18px, 3.8vh, 44px) 0;
+  border-top: 1px solid var(--line);
+}
+.vehicleName {
+  font-weight: 500;
+  font-size: clamp(22px, 2.4vw, 36px);
+  letter-spacing: -0.045em;
+}
+.spec {
+  margin: 3px 0 0;
+  color: var(--sub);
+  font-size: 15px;
+}
+.chooseRide {
+  color: var(--button);
+  background: var(--text);
+  border-radius: 44px;
+  padding: 16px 27px;
+  font-size: 15px;
+  font-weight: 600;
 }
 @media (max-width: 760px) {
-  .salon {
-    padding-top: 27px;
+  .collection {
+    height: 315svh;
   }
-  .lightSwitch {
-    position: relative;
-    top: auto;
-    right: auto;
-    margin-top: 8px;
-    padding: 9px 16px;
+  .salon {
+    min-height: 500px;
+    padding: 0 5vw;
+    background: linear-gradient(
+      #0e1116,
+      #303945 31%,
+      #828c96 51%,
+      #4b525b 59%,
+      #12161c 74%,
+      #0d0f12
+    );
+  }
+  .salonHead {
+    height: 84px;
+  }
+  .salonHead small {
+    display: none;
+  }
+  .salon .chooser {
+    position: static;
+    transform: none;
+    gap: 22px;
   }
   .salon h2 {
-    margin-top: 18px;
+    top: 12%;
+    font-size: 35vw;
+  }
+  .salon[data-focus="1"] h2 {
+    font-size: 26vw;
+    top: 17%;
+  }
+  .machine img {
+    width: 119vw;
+    max-height: 90%;
+    top: 58%;
+  }
+  .salon .controls {
+    margin-bottom: 20px;
+  }
+  .salonFoot {
+    display: grid;
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 18px;
+    padding: 21px 0 max(30px, env(safe-area-inset-bottom));
+  }
+  .vehicleName {
+    font-size: 26px;
+  }
+  .chooseRide {
+    width: 100%;
+    max-width: 390px;
+    margin: auto;
   }
 }
+@media (max-height: 600px) {
+  .salon {
+    min-height: 350px;
+  }
+  .salonHead {
+    height: 54px;
+  }
+  .salonFoot {
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .vehicleName {
+    font-size: 17px;
+  }
+  .spec {
+    font-size: 12px;
+  }
+  .chooseRide {
+    font-size: 13px;
+    width: auto;
+    margin: 0;
+    padding: 12px;
+  }
+  .salon .controls {
+    margin-bottom: 5px;
+  }
+  .salon h2,
+  .salon[data-focus="1"] h2 {
+    font-size: 21svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection {
+    height: auto;
+  }
+  .glow {
+    transition: none;
+  }
+}
+html:has(#flaade:target){scroll-behavior:auto}

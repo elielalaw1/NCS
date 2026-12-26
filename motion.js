@@ -88,7 +88,7 @@ const alignment = [
 ];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
-let current = -1;
+let current = 0;
 function source(model, index) {
   return (
     "fleet/" +
@@ -198,7 +198,12 @@ function usePoster() {
   directFilm.hidden = false;
   failed = true;
   stopFilm();
+  const before = story.getBoundingClientRect().bottom;
   story.classList.add("poster");
+  if (before <= 1) {
+    const shift = story.getBoundingClientRect().bottom - before;
+    if (shift) window.scrollBy({top:shift,behavior:"instant"});
+  }
   story.classList.remove("ready");
   schedule();
 }
@@ -365,80 +370,101 @@ for (const film of films) {
 setupFilms();
 const machines = [...fleet.querySelectorAll(".machine")];
 const ride = one(".chooseRide");
-let angle = 4;
-let shown = -1;
-let nearby = false;
+
+const collection = one(".collection");
+const spinOffsets = [0, 0];
+const displayedAngles = [4, 4];
+let scrollPosition = 0;
+let lastDraw = 0;
 function refreshSalon() {
-  fleet.dataset.focus = current < 0 ? "both" : String(current);
+  fleet.dataset.focus = String(current);
   tabs.forEach((tab, i) =>
-    tab.setAttribute("aria-pressed", String(i === current + 1)),
+    tab.setAttribute("aria-pressed", String(i === current)),
   );
-  machines.forEach((car, i) => {
-    car.inert = current >= 0 && i !== current;
-  });
-  fleet.querySelector("h2").textContent =
-    current < 0
-      ? tr("Vælg din Mercedes", "Choose your Mercedes")
-      : "Mercedes-Benz " + names[current];
+  machines.forEach((car, i) => (car.inert = i !== current));
+  fleet.querySelector("h2").textContent = names[current];
+  one(".vehicleName").textContent = "Mercedes-Benz " + names[current];
   one(".spec").textContent =
-    current < 0
-      ? tr(
-          "EQE til 3 gæster  ·  V-Class til 6 gæster",
-          "EQE for 3 guests  ·  V-Class for 6 guests",
-        )
-      : capacity[current] +
-        tr(" passagerer  ·  ", " passengers  ·  ") +
-        [2, 5][current] +
-        tr(" kufferter", " bags");
-  ride.toggleAttribute("data-car", current >= 0);
-  ride.textContent =
-    current < 0
-      ? tr("Book kørsel ↗", "Book a ride ↗")
-      : tr("Book ", "Book ") + names[current] + " ↗";
+    capacity[current] +
+    tr(" passagerer  ·  ", " passengers  ·  ") +
+    [2, 5][current] +
+    tr(" kufferter", " bags");
+  ride.textContent = "Book " + names[current] + " ↗";
 }
-function focusModel(i) {
-  current = i;
-  refreshSalon();
-}
-tabs.forEach((tab, i) => (tab.onclick = () => focusModel(i - 1)));
+tabs.forEach(
+  (tab, i) =>
+    (tab.onclick = () => {
+      if (reduced.matches) {
+        current = i;
+        refreshSalon();
+        schedule();
+        return;
+      }
+      const start = scrollY + collection.getBoundingClientRect().top;
+      scrollTo({
+        top:
+          start +
+          (collection.offsetHeight - fleet.offsetHeight) * (i === 0 ? 0 : 0.58),
+        behavior: "smooth",
+      });
+    }),
+);
 function drawCars() {
-  if (!nearby || shown === angle) return;
-  const frames = vehicles.map((_, i) => load(source(i, angle)));
-  for (const step of [1, -1, 2, -2])
-    vehicles.forEach((_, i) => load(source(i, (angle + step + 36) % 36)));
-  if (!frames.every((frame) => frame.complete && frame.naturalWidth)) return;
-  shown = angle;
-  frames.forEach((frame, i) => {
-    const [x, y] = alignment[i][angle];
-    const img = vehicles[i];
-    img.src = frame.src;
-    img.style.transform = `translate(${x / 19.2}%,${y / 10.8}%)`;
-  });
-  fleet.style.setProperty(
-    "--beam",
-    50 + 18 * Math.sin((angle * Math.PI) / 18) + "%",
-  );
-}
-new IntersectionObserver(
-  ([entry]) => {
-    nearby = entry.isIntersecting;
+  const box = collection.getBoundingClientRect();
+  if (box.top > innerHeight * 1.35 || box.bottom < 0) return;
+  const target = reduced.matches
+    ? current
+    : clamp(-box.top / Math.max(1, box.height - fleet.offsetHeight));
+  const now = performance.now();
+  const elapsed = Math.min(48, now - lastDraw);
+  lastDraw = now;
+  if (reduced.matches || Math.abs(target - scrollPosition) < 0.0003)
+    scrollPosition = target;
+  else {
+    scrollPosition += (target - scrollPosition) * (1 - Math.exp(-elapsed / 95));
     schedule();
-  },
-  { rootMargin: "350px" },
-).observe(fleet);
+  }
+  const progress = scrollPosition;
+  const model = Number(progress >= 0.5);
+  if (model !== current) {
+    current = model;
+    refreshSalon();
+  }
+  const mix = smooth(clamp((progress - 0.435) / 0.13));
+  const title = fleet.querySelector("h2");
+  title.style.opacity = Math.abs(1 - 2 * mix);
+  title.style.transform = "translateY(" + (mix - current) * -50 + "px)";
+  machines.forEach((car, i) => {
+    const alpha = i ? mix : 1 - mix;
+    car.style.opacity = alpha;
+    const direction = i ? 1 : -1;
+    car.style.transform = `translate3d(${direction * (1 - alpha) * 62}%,0,0) scale(${1 - (1 - alpha) * 0.15})`;
+    if ((!i && progress > 0.68) || (i && progress < 0.32)) return;
+    const phase = clamp((progress - (i ? 0.59 : 0.035)) / 0.375);
+    const index = (4 + Math.round(phase * 36) + spinOffsets[i]) % 36;
+    const frame = load(source(i, index));
+    for (const step of [1, -1, 2, -2, 3, -3])
+      load(source(i, (index + step + 36) % 36));
+    if (!frame.complete || !frame.naturalWidth || displayedAngles[i] === index)
+      return;
+    displayedAngles[i] = index;
+    const [x, y] = alignment[i][index];
+    vehicles[i].src = frame.src;
+    vehicles[i].style.transform = `translate(${x / 19.2}%,${y / 10.8}%)`;
+  });
+}
 function rotate(delta) {
-  angle = (angle + (delta % 36) + 36) % 36;
+  spinOffsets[current] = (spinOffsets[current] + (delta % 36) + 36) % 36;
   schedule();
 }
 controls
   .querySelectorAll("button")
   .forEach((button, i) => (button.onclick = () => rotate(i ? 1 : -1)));
 machines.forEach((car, i) => {
-  let origin,
-    dragging = false;
+  let origin;
   car.onpointerdown = (e) => {
     origin = e.clientX;
-    dragging = false;
+
     car.setPointerCapture(e.pointerId);
   };
   car.onpointermove = (e) => {
@@ -446,14 +472,9 @@ machines.forEach((car, i) => {
     const step = Math.max(9, Math.min(18, car.clientWidth / 32));
     const delta = Math.trunc((e.clientX - origin) / step);
     if (!delta) return;
-    dragging = true;
+
     rotate(delta);
     origin += delta * step;
-  };
-  car.onclick = (e) => {
-    if (!dragging || e.detail === 0) {
-      focusModel(current === i ? -1 : i);
-    }
   };
   car.onkeydown = (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {

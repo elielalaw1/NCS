@@ -628,8 +628,8 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="demo.css?v=duo2" />
-    <link rel="stylesheet" href="drive.css?v=duo2" />
+    <link rel="stylesheet" href="demo.css?v=solo1" />
+    <link rel="stylesheet" href="drive.css?v=solo1" />
   </head>
   <body>
     <a class="skip" data-en="Skip to content" href="#indhold">Gå til indhold</a>
@@ -723,41 +723,62 @@
           ></progress>
         </div>
       </section>
-      <section id="flaade" class="salon" data-focus="both">
-        <div class="chooser">
-          <button data-en="Compare">Sammenlign</button><button>EQE</button
-          ><button>V-Class</button>
+      <section id="flaade" class="collection">
+        <div class="salon" data-focus="0">
+          <div class="glow"></div>
+          <div class="salonHead">
+            <small>Mercedes-Benz</small>
+            <div class="chooser">
+              <button>EQE</button><button>V-Class</button>
+            </div>
+            <button
+              class="lightSwitch"
+              aria-pressed="false"
+              data-en="☀ Daylight"
+            >
+              ☀ Dagslys
+            </button>
+          </div>
+          <div class="turntable">
+            <h2 aria-live="polite">EQE</h2>
+            <div
+              class="machine"
+              role="group"
+              tabindex="0"
+              aria-label="Mercedes-Benz EQE"
+            >
+              <img
+                draggable="false"
+                alt="Mercedes-Benz EQE"
+                src="fleet/295121BE040.webp?v=studio1"
+              />
+            </div>
+            <div
+              class="machine"
+              role="group"
+              tabindex="0"
+              aria-label="Mercedes-Benz V-Class"
+            >
+              <img
+                draggable="false"
+                alt="Mercedes-Benz V-Class"
+                src="fleet/447815BE040.webp?v=studio1"
+              />
+            </div>
+          </div>
+          <div class="controls">
+            <button>←</button
+            ><span data-en="Drag to rotate">Træk for at dreje</span
+            ><button>→</button>
+          </div>
+          <div class="salonFoot">
+            <div>
+              <strong class="vehicleName"></strong>
+              <p class="spec"></p>
+            </div>
+            <button class="chooseRide" data-book data-car>Book EQE ↗</button>
+          </div>
         </div>
-        <h2 aria-live="polite">Mercedes-Benz</h2>
-        <div class="glow"></div>
-        <button class="lightSwitch" aria-pressed="false" data-en="☀ Daylight">
-          ☀ Dagslys
-        </button>
-        <div class="turntable">
-          <button class="machine" aria-label="Mercedes-Benz EQE">
-            <img
-              draggable="false"
-              alt=""
-              src="fleet/295121BE040.webp?v=studio1"
-            /><span>EQE</span>
-          </button>
-          <button class="machine" aria-label="Mercedes-Benz V-Class">
-            <img
-              draggable="false"
-              alt=""
-              src="fleet/447815BE040.webp?v=studio1"
-            /><span>V-Class</span>
-          </button>
-        </div>
-        <div class="controls">
-          <button>←</button
-          ><span data-en="Drag to rotate">Træk for at dreje</span
-          ><button>→</button>
-        </div>
-        <p class="spec" aria-live="polite"></p>
-        <button class="chooseRide" data-book data-en="Book a ride ↗">
-          Book kørsel ↗
-        </button>
       </section>
       <section class="partners">
         <div class="wrap">
@@ -952,8 +973,8 @@
         Kun demo. Ingen oplysninger sendes, og ingen bil bestilles.
       </p>
     </dialog>
-    <script src="demo.js?v=duo2"></script>
-    <script src="motion.js?v=duo2"></script>
-    <script src="drive.js?v=duo2"></script>
+    <script src="demo.js?v=solo1"></script>
+    <script src="motion.js?v=solo1"></script>
+    <script src="drive.js?v=solo1"></script>
   </body>
 </html>
