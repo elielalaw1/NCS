@@ -76,9 +76,9 @@ button {
   filter: drop-shadow(0 20px 10px #0006) saturate(0.35);
 }
 .vehicles img:nth-child(2) {
-  filter: saturate(0.22);
-  max-width: 670px;
-  margin: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 13px 10px #0005);
+  border-radius: 0;
 }
 .showroom .reserve,
 .city button,
@@ -303,7 +303,7 @@ select {
     font-size: 11px;
   }
 }
-.vehicles img:nth-child(n + 2) {
+.vehicles img:nth-child(3) {
   object-fit: contain;
   max-width: none;
   border-radius: 0;
@@ -773,5 +773,22 @@ dialog {
     min-width: 120px;
     background: #15191e66;
     border: 1px solid #fff4;
+  }
+}
+
+.vehicles img {
+  width: min(100%, 68svh);
+  height: auto;
+  aspect-ratio: 16/9;
+  margin: auto;
+}
+@media (max-width: 850px) {
+  .vehicles img {
+    width: min(89vw, 61svh);
+  }
+}
+@media (max-height: 570px) {
+  .vehicles img {
+    width: min(85vw, 42svh);
   }
 }

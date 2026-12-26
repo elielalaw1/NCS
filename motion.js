@@ -12,6 +12,125 @@ const details = [
   "Til større grupper på vej til konferencer og arrangementer.",
 ];
 const series = ["295121", "447815", "907745"];
+// Optical centre and tyre baseline offsets for each 1920 × 1080 camera view.
+const alignment = [
+  [
+    [0, 14],
+    [0, 14],
+    [2, 14],
+    [-2, 14],
+    [-2, 15],
+    [-1, 14],
+    [-1, 15],
+    [0, 15],
+    [0, 15],
+    [0, 15],
+    [2, 14],
+    [1, 15],
+    [0, 14],
+    [1, 15],
+    [1, 14],
+    [0, 14],
+    [-1, 14],
+    [-2, 14],
+    [0, 14],
+    [2, 14],
+    [1, 14],
+    [0, 14],
+    [-1, 14],
+    [0, 15],
+    [0, 14],
+    [-1, 15],
+    [0, 15],
+    [1, 15],
+    [2, 15],
+    [0, 15],
+    [1, 14],
+    [1, 14],
+    [2, 15],
+    [2, 14],
+    [0, 14],
+    [0, 14],
+  ],
+  [
+    [0, 1],
+    [0, -4],
+    [3, -3],
+    [-2, -1],
+    [0, 2],
+    [-8, 6],
+    [1, 9],
+    [1, 9],
+    [7, 14],
+    [-2, 13],
+    [-14, 8],
+    [-10, 4],
+    [20, 0],
+    [0, 3],
+    [-4, 7],
+    [-8, 4],
+    [-3, 1],
+    [-6, 0],
+    [1, 0],
+    [4, 0],
+    [1, 1],
+    [2, 3],
+    [1, 6],
+    [-2, 9],
+    [4, 12],
+    [14, 9],
+    [2, 6],
+    [0, 10],
+    [-1, 5],
+    [0, 0],
+    [7, 4],
+    [0, 7],
+    [-2, 3],
+    [-2, 2],
+    [4, 0],
+    [-2, -1],
+  ],
+  [
+    [-3, 15],
+    [-60, 15],
+    [-76, 14],
+    [-83, 15],
+    [-82, 18],
+    [-74, 22],
+    [-60, 28],
+    [-44, 33],
+    [-28, 40],
+    [-16, 46],
+    [-4, 41],
+    [14, 36],
+    [40, 30],
+    [60, 27],
+    [74, 25],
+    [80, 23],
+    [76, 22],
+    [54, 22],
+    [0, 23],
+    [-52, 23],
+    [-74, 22],
+    [-80, 23],
+    [-74, 25],
+    [-60, 27],
+    [-40, 30],
+    [-14, 35],
+    [3, 40],
+    [16, 46],
+    [28, 39],
+    [44, 32],
+    [60, 27],
+    [74, 22],
+    [82, 18],
+    [82, 14],
+    [75, 14],
+    [60, 15],
+  ],
+];
+const modelScale = [1.23, 1.16, 1.39];
+const displayed = [4, 4, 4];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
 const offsets = [0, 0, 0];
@@ -23,7 +142,7 @@ function source(model, index) {
     series[model] +
     "BE" +
     String(index * 10).padStart(3, "0") +
-    ".webp"
+    ".webp?v=studio1"
   );
 }
 const pool = new Map();
@@ -338,17 +457,20 @@ function paint(now = performance.now()) {
     const index = (4 + angle + offsets[i]) % 36;
     const url = source(i, index);
     const frame = load(url);
-    if (frame.complete && frame.naturalWidth && img.getAttribute("src") !== url)
+    if (
+      frame.complete &&
+      frame.naturalWidth &&
+      img.getAttribute("src") !== url
+    ) {
       img.src = url;
+      displayed[i] = index;
+    }
     for (const step of [-1, 1, -2, 2, -3, 3])
       load(source(i, (index + step + 36) % 36));
     const shift = (local < 0.5 ? 1 : -1) * (1 - mix);
-    img.style.transform =
-      "translate3d(" +
-      shift * 48 +
-      "%,0,0) scale(" +
-      (1 - (1 - mix) * 0.18) +
-      ")";
+    const [dx, dy] = alignment[i][displayed[i]];
+    const size = modelScale[i] * (1 - (1 - mix) * 0.18);
+    img.style.transform = `translate3d(${shift * 52}%,0,0) scale(${size}) translate(${dx / 19.2}%,${dy / 10.8}%)`;
   });
 }
 let pending = false;
