@@ -451,7 +451,10 @@ machines.forEach((car, i) => {
     origin += delta * step;
   };
   car.onclick = (e) => {
-    if (!dragging || e.detail === 0) focusModel(current === i ? -1 : i);
+    if (!dragging || e.detail === 0) {
+      if (current === i) one(".inside").click();
+      else focusModel(i);
+    }
   };
   car.onkeydown = (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {

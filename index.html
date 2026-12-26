@@ -628,7 +628,9 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="demo.css?v=duo1" />
+    <link rel="stylesheet" href="demo.css?v=drive1" />
+    <link rel="stylesheet" href="leaflet.css" />
+    <link rel="stylesheet" href="drive.css?v=drive1" />
   </head>
   <body>
     <a class="skip" data-en="Skip to content" href="#indhold">Gå til indhold</a>
@@ -728,6 +730,10 @@
           ><button>V-Class</button>
         </div>
         <h2 aria-live="polite">Mercedes-Benz</h2>
+        <div class="glow"></div>
+        <button class="lightSwitch" aria-pressed="false" data-en="☀ Daylight">
+          ☀ Dagslys
+        </button>
         <div class="turntable">
           <button class="machine" aria-label="Mercedes-Benz EQE">
             <img
@@ -750,6 +756,9 @@
           ><button>→</button>
         </div>
         <p class="spec" aria-live="polite"></p>
+        <button class="inside" data-en="Explore interior ↗">
+          Se kabinen ↗
+        </button>
         <button class="chooseRide" data-book data-en="Book a ride ↗">
           Book kørsel ↗
         </button>
@@ -792,6 +801,34 @@
           <small data-en="Indicative travel times · Demo"
             >Vejledende køretider · Demo</small
           >
+        </div>
+      </section>
+      <section class="tracker">
+        <div class="wrap">
+          <div class="tripHeading">
+            <h2 data-en="Follow the drive">Følg turen</h2>
+            <small data-en="Simulated GPS · Demo">Simuleret GPS · Demo</small>
+          </div>
+          <div class="mapStage">
+            <div id="map"></div>
+            <div class="mapTools">
+              <button id="follow" data-en="Follow car">Følg bilen</button
+              ><button id="overview" data-en="Overview">Overblik</button>
+            </div>
+          </div>
+          <div class="tripBar">
+            <select aria-label="Rute" id="tripChoice"></select
+            ><button id="playRoute">Ⅱ</button
+            ><input
+              id="scrub"
+              aria-label="Position"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+            /><output id="distance"></output
+            ><button id="routeBook" data-en="Book route ↗">Book rute ↗</button>
+          </div>
         </div>
       </section>
       <section class="editor wrap" id="om">
@@ -947,7 +984,22 @@
         Kun demo. Ingen oplysninger sendes, og ingen bil bestilles.
       </p>
     </dialog>
-    <script src="demo.js?v=duo1"></script>
-    <script src="motion.js?v=duo1"></script>
+    <dialog id="cabin" aria-label="Mercedes-Benz">
+      <div class="room"><img alt="" class="panorama" /></div>
+      <div class="cabNav">
+        <button id="exitCab" data-en="← Showroom">← Showroom</button
+        ><strong></strong>
+      </div>
+      <div class="cabChoices">
+        <button data-en="Cockpit">Cockpit</button
+        ><button data-en="Seats">Sæder</button
+        ><button id="cabBook" data-en="Book ↗">Book ↗</button>
+      </div>
+    </dialog>
+    <script src="demo.js?v=drive1"></script>
+    <script src="motion.js?v=drive1"></script>
+    <script src="leaflet.js"></script>
+    <script src="roads.js"></script>
+    <script src="drive.js?v=drive1"></script>
   </body>
 </html>

@@ -1,0 +1,296 @@
+.salon {
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+.salon.day {
+  color: #14171d;
+  background: radial-gradient(ellipse at 50% 45%, white, #ccd1d7);
+}
+.salon.day:before {
+  background: linear-gradient(#c0c6ce, #fafafa);
+}
+.salon.day .chooser,
+.salon.day .controls,
+.salon.day .machine span {
+  background: #ffffff80;
+  color: #111;
+}
+.salon.day .spec {
+  color: #292d35;
+}
+.salon.day .chooseRide {
+  background: #16191d;
+  color: white;
+}
+.salon.day .chooser [aria-pressed="true"] {
+  background: #22262a;
+  color: white;
+}
+.glow {
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 65%;
+  height: 72%;
+  background: radial-gradient(ellipse, #daeaff59, transparent 65%);
+  transform: translate(28%, 15%);
+  transition: transform 0.28s ease-out;
+}
+.lightSwitch,
+.inside {
+  border-radius: 40px;
+  border: 1px solid #9299a0a6;
+  color: inherit;
+  padding: 14px 22px;
+  font-size: 14px;
+}
+.lightSwitch {
+  position: absolute;
+  right: 5%;
+  top: clamp(60px, 8vh, 112px);
+}
+.inside {
+  margin-right: 8px;
+}
+.salon.entering .machine {
+  pointer-events: none;
+}
+.entering .machine span {
+  opacity: 0;
+}
+#cabin {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #070809;
+  color: white;
+  overflow: hidden;
+  backdrop-filter: none;
+}
+#cabin::backdrop {
+  background: #050608;
+  backdrop-filter: none;
+}
+.room,
+.room:after {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.room:after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(#0009, transparent 28%, transparent 68%, #000b);
+}
+.panorama {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  cursor: grab;
+  user-select: none;
+  pointer-events: none;
+}
+.cabNav,
+.cabChoices {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 2;
+}
+.cabNav {
+  inset: calc(22px + env(safe-area-inset-top)) 5% auto;
+  justify-content: space-between;
+}
+.cabChoices {
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #13182099;
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffffff50;
+  padding: 5px;
+  border-radius: 50px;
+}
+#cabin button {
+  background: #1116;
+  color: white;
+  font-size: 14px;
+  padding: 12px 19px;
+  border: 1px solid #ffffff38;
+}
+#cabin button[aria-pressed="true"],
+#cabin #cabBook {
+  background: white;
+  color: #111;
+}
+.tracker {
+  background: #10141a;
+  color: white;
+  padding: 76px 0;
+}
+.tripHeading,
+.tripBar,
+.mapTools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tripHeading {
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+.tripHeading small {
+  color: #bfc5cd;
+}
+.mapStage {
+  position: relative;
+  isolation: isolate;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#map {
+  height: clamp(340px, 51svh, 575px);
+  background: #222832;
+}
+.mapTools {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 500;
+  gap: 4px;
+  padding: 4px;
+  background: #1a1f26bd;
+  border: 1px solid #fff3;
+  border-radius: 32px;
+  backdrop-filter: blur(12px);
+}
+.tracker button {
+  border-radius: 28px;
+  padding: 12px 17px;
+  font-size: 14px;
+  min-height: 44px;
+}
+.tracker button[aria-pressed="true"],
+#routeBook {
+  background: white;
+  color: #121619;
+}
+.tripBar {
+  margin-top: 22px;
+}
+.tripBar select {
+  background: #20252d;
+  color: white;
+  border: 1px solid #fff3;
+  max-width: 320px;
+  margin: 0;
+}
+#scrub {
+  flex: 1;
+  accent-color: #e4e9f2;
+  margin: 0;
+  padding: 0;
+  height: 40px;
+}
+#playRoute {
+  background: #ffffff20;
+  width: 46px;
+  padding: 0;
+}
+#distance {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  min-width: 76px;
+}
+.carPin {
+  background: white;
+  border: 4px solid #3177de;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 10px #499aff44,
+    0 0 26px #448eff;
+}
+#map .leaflet-control-attribution {
+  font-size: 10px;
+  background: #0b0f18df;
+  color: #ddd;
+}
+#map .leaflet-control-attribution a {
+  color: white;
+}
+@media (max-width: 760px) {
+  .salon {
+    padding-top: 27px;
+  }
+  .lightSwitch {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-top: 8px;
+    padding: 9px 16px;
+  }
+  .salon h2 {
+    margin-top: 18px;
+  }
+  .salon .chooseRide,
+  .salon .inside {
+    width: auto;
+    padding: 14px 17px;
+    font-size: 14px;
+  }
+  #cabin button {
+    padding: 10px 15px;
+  }
+  .tracker {
+    padding: 44px 0;
+  }
+  .tripHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .tripHeading h2 {
+    font-size: 40px;
+  }
+  .tripBar {
+    display: grid;
+    grid-template-columns: 46px 1fr auto;
+    gap: 10px;
+  }
+  #tripChoice {
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  #routeBook {
+    grid-column: 1/-1;
+  }
+  .mapTools {
+    left: 10px;
+    top: 10px;
+  }
+}
+#map .leaflet-tile {
+  filter: grayscale(1) invert(1) brightness(1.35) contrast(0.87);
+}
+#map .leaflet-control-attribution {
+  color: white;
+  background: #10141a;
+}
+#tripChoice {
+  height: 48px;
+  appearance: none;
+  padding: 0 16px;
+}
