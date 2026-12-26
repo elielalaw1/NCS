@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="da">
-  <head><meta name="robots" content="noindex,nofollow">
+  <head>
+    <meta name="robots" content="noindex,nofollow" />
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -627,30 +628,9 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="demo.css?v=obsidian2" />
+    <link rel="stylesheet" href="demo.css?v=duo1" />
   </head>
   <body>
-    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-      <defs>
-        <filter id="obsidian" color-interpolation-filters="sRGB">
-          <feColorMatrix type="saturate" values=".15" />
-          <feComponentTransfer>
-            <feFuncR
-              type="table"
-              tableValues="0 .06 .122 .182 .232 .28 .313 .28 .20 .17 .15 .145 .135 .16 .217 .37 .94"
-            />
-            <feFuncG
-              type="table"
-              tableValues="0 .06 .122 .182 .232 .28 .313 .28 .20 .17 .15 .145 .135 .16 .217 .37 .94"
-            />
-            <feFuncB
-              type="table"
-              tableValues="0 .06 .122 .182 .232 .28 .313 .28 .20 .17 .15 .145 .135 .16 .217 .37 .94"
-            />
-          </feComponentTransfer>
-        </filter>
-      </defs>
-    </svg>
     <a class="skip" data-en="Skip to content" href="#indhold">Gå til indhold</a>
     <div class="dark">
       <header class="bar">
@@ -742,29 +722,45 @@
           ></progress>
         </div>
       </section>
-      <section id="flaade" class="fleet">
-        <div class="showroom">
-          <div class="chooser" aria-label="Vælg model">
-            <button>EQE</button><button>V-Class</button
-            ><button>Sprinter</button>
-          </div>
-          <h2>Mercedes-Benz EQE</h2>
-          <p class="description">Elektrisk sedan til møder og private ture.</p>
-          <div class="vehicles">
-            <img src="fleet/295121BE040.webp?v=studio1" alt="EQE" loading="lazy" />
-            <img src="fleet/447815BE040.webp?v=studio1" alt="V-Class" loading="lazy" />
-            <img class="original" src="fleet/black-PS.webp" alt="Sprinter" loading="lazy" />
-          </div>
-          <div class="controls">
-            <button aria-label="Forrige vinkel">←</button><span>360°</span
-            ><button aria-label="Næste vinkel">→</button>
-          </div>
-
-          <div class="facts"></div>
-          <button class="reserve" data-car data-book data-en="Select car">
-            Vælg bil
+      <section id="flaade" class="salon" data-focus="both">
+        <div class="chooser">
+          <button data-en="Compare">Sammenlign</button><button>EQE</button
+          ><button>V-Class</button>
+        </div>
+        <h2 aria-live="polite">Mercedes-Benz</h2>
+        <div class="turntable">
+          <button class="machine" aria-label="Mercedes-Benz EQE">
+            <img
+              draggable="false"
+              alt=""
+              src="fleet/295121BE040.webp?v=studio1"
+            /><span>EQE</span>
+          </button>
+          <button class="machine" aria-label="Mercedes-Benz V-Class">
+            <img
+              draggable="false"
+              alt=""
+              src="fleet/447815BE040.webp?v=studio1"
+            /><span>V-Class</span>
           </button>
         </div>
+        <div class="controls">
+          <button>←</button
+          ><span data-en="Drag to rotate">Træk for at dreje</span
+          ><button>→</button>
+        </div>
+        <p class="spec" aria-live="polite"></p>
+        <button class="chooseRide" data-book data-en="Book a ride ↗">
+          Book kørsel ↗
+        </button>
+      </section>
+      <section class="partners">
+        <div class="wrap">
+          <small data-en="Corporate clients · Sample logos"
+            >Erhvervskunder · Demologoer</small
+          ><button class="pauseMarks" aria-label="Pause">Ⅱ</button>
+        </div>
+        <div class="marquee"><div class="marks" aria-hidden="true"></div></div>
       </section>
       <section class="editor wrap" id="tjenester">
         <div>
@@ -915,20 +911,13 @@
         /></label>
         <label
           ><span data-en="Passengers">Passagerer</span
-          ><input
-            type="number"
-            name="count"
-            value="1"
-            min="1"
-            max="15"
-            required
+          ><input type="number" name="count" value="1" min="1" max="6" required
         /></label>
         <label
           ><span data-en="Vehicle">Bil</span
           ><select name="car">
             <option>EQE</option>
             <option>V-Class</option>
-            <option>Sprinter</option>
           </select></label
         >
         <label class="wide"
@@ -958,7 +947,7 @@
         Kun demo. Ingen oplysninger sendes, og ingen bil bestilles.
       </p>
     </dialog>
-    <script src="demo.js?v=studio1"></script>
-    <script src="motion.js?v=obsidian2"></script>
+    <script src="demo.js?v=duo1"></script>
+    <script src="motion.js?v=duo1"></script>
   </body>
 </html>

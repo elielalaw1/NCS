@@ -809,3 +809,298 @@ dialog {
   object-fit: contain;
   filter: drop-shadow(0 13px 10px #0005);
 }
+.salon {
+  --beam: 58%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(
+    ellipse 66% 40% at var(--beam) 49%,
+    #88909b,
+    #313741 52%,
+    #0b0d12 100%
+  );
+  padding: clamp(60px, 8vh, 112px) 0;
+}
+.salon:before {
+  content: "";
+  position: absolute;
+  inset: 52% 0 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 70% 65% at 50% 0%,
+    #8d949d66,
+    #10131888 64%,
+    #0b0d12
+  );
+  border-top: 1px solid #fff2;
+}
+.salon .chooser,
+.salon .controls {
+  width: fit-content;
+  margin: auto;
+  background: #11151b66;
+  border-color: #fff3;
+}
+.salon .chooser button,
+.salon .controls button {
+  padding: 10px 20px;
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 32px;
+}
+.salon .chooser button[aria-pressed="true"] {
+  background: white;
+  color: #111;
+}
+.salon h2 {
+  font-size: clamp(38px, 4.7vw, 80px);
+  margin: 32px auto 0;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.turntable {
+  position: relative;
+  height: min(35vw, 55vh);
+  margin: 0 auto;
+  width: min(100%, 1650px);
+}
+.turntable:before {
+  content: "";
+  position: absolute;
+  inset: 43% 4% 12%;
+  border-radius: 50%;
+  border: 1px solid #fff4;
+  box-shadow:
+    0 10px 24px #0005,
+    inset 0 1px 5px #fff3;
+  background: radial-gradient(ellipse, #959ea950, #262a3033);
+}
+.machine {
+  position: absolute;
+  width: 55%;
+  left: 50%;
+  top: 50%;
+  padding: 0;
+  transform: translate(-50%, -50%) translateX(var(--offset));
+  transition:
+    transform 0.75s cubic-bezier(0.22, 0.75, 0.22, 1),
+    opacity 0.45s;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.machine:first-child {
+  --offset: -40%;
+}
+.machine:last-child {
+  --offset: 40%;
+}
+.machine img {
+  width: 100%;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 7px #0006);
+  -webkit-box-reflect: below -48%
+    linear-gradient(transparent 35%, #0003 55%, transparent 56%);
+}
+.machine span {
+  display: inline-block;
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.salon[data-focus="0"] .machine:first-child,
+.salon[data-focus="1"] .machine:last-child {
+  --offset: 0%;
+  transform: translate(-50%, -50%) scale(1.38);
+}
+.machine[inert] {
+  opacity: 0;
+  transform: translate(-50%, -50%) translateX(calc(var(--offset) * 3))
+    scale(0.7);
+}
+.salon:not([data-focus="both"]) .machine span {
+  opacity: 0;
+}
+.salon .controls {
+  background: #0d101755;
+}
+.salon .controls span {
+  font-size: 13px;
+  min-width: 120px;
+}
+.salon .controls button:hover {
+  color: black;
+}
+.spec {
+  margin: 18px 0;
+  font-size: 15px;
+  white-space: pre-wrap;
+  color: #d9dce1;
+}
+.chooseRide {
+  background: white;
+  color: black;
+  border-radius: 40px;
+  padding: 15px 32px;
+  font-weight: 600;
+}
+.partners {
+  padding: 42px 0 55px;
+  background: #f4f4f3;
+  color: #20242a;
+}
+.partners .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+.pauseMarks {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #c8c8c8;
+}
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+.marks {
+  display: flex;
+  width: max-content;
+  animation: logos 34s linear infinite;
+}
+.marks svg {
+  width: clamp(115px, 15vw, 260px);
+  height: 48px;
+}
+@keyframes logos {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 760px) {
+  .salon {
+    padding: 46px 0 52px;
+  }
+  .salon .chooser button {
+    padding: 8px 14px;
+  }
+  .salon h2 {
+    width: 96%;
+    font-size: clamp(27px, 7vw, 42px);
+    margin-top: 24px;
+  }
+  .turntable {
+    height: min(98vw, 54svh);
+    min-height: 290px;
+  }
+  .turntable:before {
+    inset: 46% -12% 9%;
+  }
+  .machine {
+    width: min(94%, 53svh);
+  }
+  .machine:first-child {
+    --offset: -8%;
+    top: 29%;
+  }
+  .machine:last-child {
+    --offset: 8%;
+    top: 68%;
+  }
+  .machine img {
+    -webkit-box-reflect: unset;
+  }
+  .machine span {
+    top: 78%;
+    left: 15%;
+    font-size: 12px;
+    background: #0d101899;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .machine:last-child span {
+    left: 82%;
+  }
+  .salon[data-focus="0"] .machine:first-child {
+    transform: translate(-50%, -50%) translateY(39%) scale(1.12);
+  }
+  .salon[data-focus="1"] .machine:last-child {
+    transform: translate(-50%, -50%) translateY(-33%) scale(1.12);
+  }
+  .salon .spec {
+    font-size: 14px;
+  }
+  .partners {
+    padding: 22px 0 36px;
+  }
+  .marks svg {
+    height: 36px;
+  }
+  .partners small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .machine {
+    transition: none;
+  }
+}
+.machine span {
+  white-space: nowrap;
+}
+.machine img {
+  -webkit-box-reflect: below -48%
+    linear-gradient(transparent 62%, #0002 76%, transparent 77%);
+}
+@media (min-width: 761px) {
+  .machine {
+    width: 53%;
+  }
+  .machine:first-child {
+    --offset: -43%;
+  }
+  .machine:last-child {
+    --offset: 43%;
+  }
+}
+@media (max-width: 760px) {
+  .salon:before {
+    display: none;
+  }
+  .turntable:before {
+    display: none;
+  }
+  .machine:before {
+    content: "";
+    position: absolute;
+    inset: 44% 0 17%;
+    background: radial-gradient(ellipse, #c3cad32e, #080b1033);
+    border: 1px solid #ffffff27;
+    border-radius: 50%;
+    box-shadow: 0 6px 12px #0002;
+  }
+  .machine img {
+    -webkit-box-reflect: unset;
+  }
+  .machine span {
+    top: 80%;
+    left: 18%;
+  }
+  .machine:last-child span {
+    left: 78%;
+  }
+}

@@ -1,7 +1,7 @@
 const one = (selector) => document.querySelector(selector);
 let english = false;
 const tr = (da, en) => (english ? en : da);
-const capacity = [3, 6, 15];
+const capacity = [3, 6];
 const services = [
   [
     "Lufthavnstransfer",
@@ -32,8 +32,8 @@ const questions = [
   [
     "Hvor meget bagage kan vi tage med?",
     "How much luggage can we bring?",
-    "Regn med to kufferter i EQE, fem i V-Class og tolv i Sprinter. Kontakt os før turen om barnevogne eller stor bagage.",
-    "Allow two suitcases in the EQE, five in the V-Class and twelve in the Sprinter. Contact us about prams or oversized luggage.",
+    "Regn med to kufferter i EQE og fem i V-Class. Kontakt os før turen om barnevogne eller stor bagage.",
+    "Allow two suitcases in the EQE and five in the V-Class. Contact us about prams or oversized luggage.",
   ],
   [
     "Hvor mødes vi i Kastrup?",
@@ -93,19 +93,19 @@ const trips = [
     from: "CPH Airport",
     to: "Nyhavn",
     minutes: "25–35",
-    fare: [675, 895, 1395],
+    fare: [675, 895],
   },
   {
     from: "København H",
     to: "Malmö Central",
     minutes: "45–60",
-    fare: [1495, 1895, 2595],
+    fare: [1495, 1895],
   },
   {
     from: "CPH Airport",
     to: "København H",
     minutes: "20–30",
-    fare: [625, 845, 1295],
+    fare: [625, 845],
   },
 ];
 function renderTrips() {
@@ -230,7 +230,7 @@ render();
 one("#lang").onclick = () => {
   english = !english;
   render();
-  current = -1;
+  refreshSalon();
   paint();
 };
 one(".menu").onclick = () => {

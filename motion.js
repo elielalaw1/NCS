@@ -1,17 +1,12 @@
 const story = document.querySelector(".story");
-const fleet = document.querySelector(".fleet");
+const fleet = document.querySelector(".salon");
 const films = [...document.querySelectorAll(".film")];
-const vehicles = [...document.querySelectorAll(".vehicles img")];
+const vehicles = [...document.querySelectorAll(".machine img")];
 const tabs = [...document.querySelectorAll(".chooser button")];
 const controls = document.querySelector(".controls");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const names = ["EQE", "V-Class", "Sprinter"];
-const details = [
-  "Elektrisk sedan til møder og private ture.",
-  "Til familien med bagage eller kolleger på samme rute.",
-  "Til større grupper på vej til konferencer og arrangementer.",
-];
-const series = ["295121", "447815", "907745"];
+const names = ["EQE", "V-Class"];
+const series = ["295121", "447815"];
 // Optical centre and tyre baseline offsets for each 1920 × 1080 camera view.
 const alignment = [
   [
@@ -90,78 +85,10 @@ const alignment = [
     [4, 0],
     [-2, -1],
   ],
-  [
-    [-3, 15],
-    [-60, 15],
-    [-76, 14],
-    [-83, 15],
-    [-82, 18],
-    [-74, 22],
-    [-60, 28],
-    [-44, 33],
-    [-28, 40],
-    [-16, 46],
-    [-4, 41],
-    [14, 36],
-    [40, 30],
-    [60, 27],
-    [74, 25],
-    [80, 23],
-    [76, 22],
-    [54, 22],
-    [0, 23],
-    [-52, 23],
-    [-74, 22],
-    [-80, 23],
-    [-74, 25],
-    [-60, 27],
-    [-40, 30],
-    [-14, 35],
-    [3, 40],
-    [16, 46],
-    [28, 39],
-    [44, 32],
-    [60, 27],
-    [74, 22],
-    [82, 18],
-    [82, 14],
-    [75, 14],
-    [60, 15],
-  ],
 ];
-const modelScale = [1.23, 1.16, 1.39];
-const displayed = [4, 4, 3];
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const smooth = (n) => n * n * (3 - 2 * n);
-const offsets = [0, 0, 0];
-let current = -1,
-  manual = 0;
-// US passenger van studio views. Offsets centre the silhouette at the same tyre baseline.
-const blackViews = new Map([
-  [0, ["FR", -2, 11]],
-  [3, ["PS", -82, 8]],
-  [22, ["DR", -75, -3]],
-  [27, ["DP", 16, 33]],
-  [33, ["DS", 82, 8]],
-]);
-const studioAngles = [3, 0, 33, 27, 22];
-let studio = true;
-let photoOffset = 0;
-function galleryMode() {
-  return current === 2 && studio;
-}
-function turn(delta) {
-  if (galleryMode()) photoOffset = (photoOffset + (delta % 5) + 5) % 5;
-  else offsets[current] = (offsets[current] + (delta % 36) + 36) % 36;
-  schedule();
-}
-const modeButton = document.createElement("button");
-modeButton.className = "view-mode";
-controls.querySelector("span").after(modeButton);
-modeButton.onclick = () => {
-  studio = !studio;
-  schedule();
-};
+let current = -1;
 function source(model, index) {
   return (
     "fleet/" +
@@ -199,7 +126,7 @@ const timings = [
 ];
 const timeline = document.querySelector(".timeline");
 let playhead = progressOf(story);
-let fleetPosition = progressOf(fleet) * 3;
+
 const watch = one(".watch");
 let playback = -1;
 let failed = false;
@@ -413,131 +340,7 @@ function paint(now = performance.now()) {
   timeline.value = p;
   if (playback < 0 && active === 0 && films[0].readyState >= 2 && !still)
     story.classList.add("ready");
-  const bounds = fleet.getBoundingClientRect();
-
-  if (bounds.top > innerHeight * 1.35 || bounds.bottom < -innerHeight) return;
-  const destination = reduced.matches ? manual + 0.5 : progressOf(fleet) * 3;
-  if (reduced.matches || Math.abs(destination - fleetPosition) < 0.00025)
-    fleetPosition = destination;
-  else {
-    fleetPosition +=
-      (destination - fleetPosition) * (1 - Math.exp(-elapsed / 115));
-    schedule();
-  }
-  const position = fleetPosition;
-  const model = Math.min(2, Math.floor(position));
-  if (current !== model) {
-    current = model;
-    tabs.forEach((tab, i) =>
-      tab.setAttribute("aria-pressed", String(i === model)),
-    );
-    fleet.querySelector("h2").textContent = "Mercedes-Benz " + names[model];
-    fleet.querySelector(".description").textContent = tr(
-      details[model],
-      [
-        "Electric sedan for meetings and private rides.",
-        "For families with luggage or colleagues sharing a ride.",
-        "For groups travelling to hotels and events.",
-      ][model],
-    );
-    one(".facts").textContent =
-      capacity[model] +
-      tr(" passagerer · ", " passengers · ") +
-      [2, 5, 12][model] +
-      tr(" kufferter · ", " bags · ") +
-      tr(
-        ["Klimaanlæg", "Skydedøre", "Højt tag"][model],
-        ["Climate control", "Sliding doors", "High roof"][model],
-      ) +
-      " · Demo";
-    one("[data-car]").textContent =
-      tr("Vælg ", "Select ") + names[model] + " ↗";
-  }
-  modeButton.hidden = model !== 2;
-  controls.querySelector("span").hidden = model === 2;
-  const modeTitle = studio ? "360° ↗" : tr("Fotos", "Photos");
-  if (modeButton.textContent !== modeTitle) modeButton.textContent = modeTitle;
-  const boundary = Math.abs(position - Math.round(position));
-  const strength =
-    position > 0.5 && position < 2.5
-      ? 0.52 + 0.48 * smooth(clamp(boundary / 0.15))
-      : 1;
-  for (const item of fleet.querySelectorAll("h2,.description,.facts")) {
-    item.style.opacity = strength;
-    item.style.transform =
-      "translateY(" +
-      (position - model < 0.5 ? 1 : -1) * 10 * (1 - strength) +
-      "px)";
-  }
-  vehicles.forEach((img, i) => {
-    const local = position - i;
-    const mix = reduced.matches
-      ? Number(model === i)
-      : smooth(
-          clamp(
-            Math.min(
-              i === 0 ? 1 : (local + 0.21) / 0.42,
-              i === 2 ? 1 : (1.21 - local) / 0.42,
-            ),
-          ),
-        );
-    img.style.opacity = mix;
-    if (local < -0.48 || local > 1.48) return;
-    const progress = reduced.matches ? 0 : clamp((local - 0.22) / 0.56);
-    const gallery = i === 2 && studio;
-    const photoIndex = (Math.round(progress * 5) + photoOffset) % 5;
-    const index = gallery
-      ? studioAngles[photoIndex]
-      : (4 + Math.round(progress * 36) + offsets[i]) % 36;
-    const url = gallery
-      ? "fleet/black-" + blackViews.get(index)[0] + ".webp"
-      : source(i, index);
-    const frame = load(url);
-    if (
-      frame.complete &&
-      frame.naturalWidth &&
-      img.getAttribute("src") !== url
-    ) {
-      if (
-        i === 2 &&
-        mix > 0.95 &&
-        !reduced.matches &&
-        (gallery || img.classList.contains("original"))
-      ) {
-        const previous = img.cloneNode();
-        previous.removeAttribute("loading");
-        previous.alt = "";
-        previous.classList.add("previous");
-        img.after(previous);
-        previous.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 240,
-          easing: "ease-out",
-        }).onfinish = () => previous.remove();
-        img.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 240,
-          easing: "ease-out",
-        });
-      }
-      img.src = url;
-      displayed[i] = index;
-      if (i === 2) img.classList.toggle("original", gallery);
-    }
-    if (gallery)
-      for (const view of blackViews.values())
-        load("fleet/black-" + view[0] + ".webp");
-    else
-      for (const step of [-1, 1, -2, 2, -3, 3])
-        load(source(i, (index + step + 36) % 36));
-    const shift = (local < 0.5 ? 1 : -1) * (1 - mix);
-    const original =
-      i === 2 &&
-      img.classList.contains("original") &&
-      blackViews.get(displayed[i]);
-    if (i === 2) img.classList.toggle("original", Boolean(original));
-    const [dx, dy] = original ? original.slice(1) : alignment[i][displayed[i]];
-    const size = modelScale[i] * (1 - (1 - mix) * 0.18);
-    img.style.transform = `translate3d(${shift * 52}%,0,0) scale(${size}) translate(${dx / 19.2}%,${dy / 10.8}%)`;
-  });
+  drawCars();
 }
 let pending = false;
 function schedule() {
@@ -548,57 +351,153 @@ function schedule() {
     paint();
   });
 }
-tabs.forEach(
-  (tab, i) =>
-    (tab.onclick = () => {
-      manual = i;
-      if (!reduced.matches)
-        scrollTo({
-          top:
-            scrollY +
-            fleet.getBoundingClientRect().top +
-            ((fleet.offsetHeight - fleet.firstElementChild.offsetHeight) *
-              (i + 0.22)) /
-              3,
-          behavior: "smooth",
-        });
-      schedule();
-    }),
-);
-controls.querySelectorAll("button:not(.view-mode)").forEach(
-  (button, i) =>
-    (button.onclick = () => {
-      if (current < 0) return;
-      turn(i ? 1 : -1);
-    }),
-);
 addEventListener("scroll", schedule, { passive: true });
 addEventListener("resize", schedule);
 reduced.addEventListener("change", () => {
   setupFilms();
   schedule();
 });
-paint();
-
 for (const film of films) {
   for (const event of ["loadeddata", "seeked"])
     film.addEventListener(event, schedule);
 }
 
 setupFilms();
-const surface = document.querySelector(".vehicles");
-let startX;
-surface.onpointerdown = (e) => {
-  if (current < 0) return;
-  surface.setPointerCapture(e.pointerId);
-  startX = e.clientX;
-};
-surface.onpointermove = (e) => {
-  if (!surface.hasPointerCapture(e.pointerId) || current < 0) return;
-  const step = galleryMode() ? 64 : 12;
-  const delta = Math.trunc((e.clientX - startX) / step);
-  if (!delta) return;
-  turn(delta);
-  startX += delta * step;
+const machines = [...fleet.querySelectorAll(".machine")];
+const ride = one(".chooseRide");
+let angle = 4;
+let shown = -1;
+let nearby = false;
+function refreshSalon() {
+  fleet.dataset.focus = current < 0 ? "both" : String(current);
+  tabs.forEach((tab, i) =>
+    tab.setAttribute("aria-pressed", String(i === current + 1)),
+  );
+  machines.forEach((car, i) => {
+    car.inert = current >= 0 && i !== current;
+  });
+  fleet.querySelector("h2").textContent =
+    current < 0
+      ? tr("Vælg din Mercedes", "Choose your Mercedes")
+      : "Mercedes-Benz " + names[current];
+  one(".spec").textContent =
+    current < 0
+      ? tr(
+          "EQE til 3 gæster  ·  V-Class til 6 gæster",
+          "EQE for 3 guests  ·  V-Class for 6 guests",
+        )
+      : capacity[current] +
+        tr(" passagerer  ·  ", " passengers  ·  ") +
+        [2, 5][current] +
+        tr(" kufferter", " bags");
+  ride.toggleAttribute("data-car", current >= 0);
+  ride.textContent =
+    current < 0
+      ? tr("Book kørsel ↗", "Book a ride ↗")
+      : tr("Book ", "Book ") + names[current] + " ↗";
+}
+function focusModel(i) {
+  current = i;
+  refreshSalon();
+}
+tabs.forEach((tab, i) => (tab.onclick = () => focusModel(i - 1)));
+function drawCars() {
+  if (!nearby || shown === angle) return;
+  const frames = vehicles.map((_, i) => load(source(i, angle)));
+  for (const step of [1, -1, 2, -2])
+    vehicles.forEach((_, i) => load(source(i, (angle + step + 36) % 36)));
+  if (!frames.every((frame) => frame.complete && frame.naturalWidth)) return;
+  shown = angle;
+  frames.forEach((frame, i) => {
+    const [x, y] = alignment[i][angle];
+    const img = vehicles[i];
+    img.src = frame.src;
+    img.style.transform = `translate(${x / 19.2}%,${y / 10.8}%)`;
+  });
+  fleet.style.setProperty(
+    "--beam",
+    50 + 18 * Math.sin((angle * Math.PI) / 18) + "%",
+  );
+}
+new IntersectionObserver(
+  ([entry]) => {
+    nearby = entry.isIntersecting;
+    schedule();
+  },
+  { rootMargin: "350px" },
+).observe(fleet);
+function rotate(delta) {
+  angle = (angle + (delta % 36) + 36) % 36;
   schedule();
+}
+controls
+  .querySelectorAll("button")
+  .forEach((button, i) => (button.onclick = () => rotate(i ? 1 : -1)));
+machines.forEach((car, i) => {
+  let origin,
+    dragging = false;
+  car.onpointerdown = (e) => {
+    origin = e.clientX;
+    dragging = false;
+    car.setPointerCapture(e.pointerId);
+  };
+  car.onpointermove = (e) => {
+    if (!car.hasPointerCapture(e.pointerId)) return;
+    const step = Math.max(9, Math.min(18, car.clientWidth / 32));
+    const delta = Math.trunc((e.clientX - origin) / step);
+    if (!delta) return;
+    dragging = true;
+    rotate(delta);
+    origin += delta * step;
+  };
+  car.onclick = (e) => {
+    if (!dragging || e.detail === 0) focusModel(current === i ? -1 : i);
+  };
+  car.onkeydown = (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      rotate(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  };
+});
+refreshSalon();
+paint();
+
+// Each entry is one fictional symbol, repeated for seamless looping.
+const symbols = [
+  '<path d="M5 43 23 7l7 14-11 22zm23 0 12-24 12 24z"/>',
+  '<circle cx="23" cy="27" r="16" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="38" cy="27" r="16" fill="none" stroke="currentColor" stroke-width="5"/>',
+  '<path d="M5 14 29 4l24 10-24 10zm0 12 7-3 17 7 17-7 7 3-24 11zm0 12 7-3 17 7 17-7 7 3-24 11z"/>',
+  '<path d="M29 2Q32 24 55 27Q32 30 29 52Q26 30 3 27Q26 24 29 2"/>',
+  '<path d="M7 46V23Q7 7 23 7h6v17Q29 46 7 46M34 46V24Q34 7 51 7v21q0 18-17 18"/>',
+  '<path fill-rule="evenodd" d="M30 2 54 26 30 50 6 26zm0 11L17 26l13 13 13-13zM30 20l6 6-6 6-6-6z"/>',
+  '<path d="M2 42 17 10h10L12 42zm16 0 15-32h10L28 42zm16 0 15-32h10L44 42z"/>',
+];
+const marks = one(".marks");
+marks.innerHTML = symbols
+  .map(
+    (symbol) =>
+      '<svg viewBox="0 0 60 54" fill="currentColor">' + symbol + "</svg>",
+  )
+  .join("")
+  .repeat(2);
+const pauseMarks = one(".pauseMarks");
+let stopped = reduced.matches;
+function carousel() {
+  marks.style.animationPlayState = stopped ? "paused" : "running";
+  pauseMarks.textContent = stopped ? "▶" : "Ⅱ";
+  pauseMarks.setAttribute(
+    "aria-label",
+    stopped ? tr("Start logoer", "Play logos") : "Pause",
+  );
+}
+pauseMarks.onclick = () => {
+  stopped = !stopped;
+  carousel();
 };
+reduced.addEventListener("change", () => {
+  stopped = reduced.matches;
+  carousel();
+});
+one("#lang").addEventListener("click", carousel);
+carousel();
