@@ -59,27 +59,57 @@ const watch = one(".watch");
 let playback = -1;
 let failed = false;
 let paused = false;
+const directFilm = document.createElement("a");
+directFilm.className = "direct-film";
+directFilm.target = "_blank";
+directFilm.rel = "noopener";
+directFilm.hidden = true;
+watch.before(directFilm);
+let waitingTimer;
+let waiting = false;
+function trackLoading(index) {
+  clearTimeout(waitingTimer);
+  directFilm.href = films[index].dataset.src;
+  waiting = films[index].readyState < 2;
+  directFilm.hidden = true;
+  updateWatch();
+  if (waiting)
+    waitingTimer = setTimeout(() => {
+      if (films[index].readyState < 2) {
+        directFilm.hidden = false;
+        waiting = false;
+        updateWatch();
+      }
+    }, 5000);
+}
 function prepare(film) {
   film.muted = true;
   film.defaultMuted = true;
   film.playsInline = true;
   if (!film.hasAttribute("src") || film.error) {
     film.preload = "auto";
-    film.src = film.dataset.src;
+    film.setAttribute("webkit-playsinline", "");
+    film.src = film.dataset.src + "#t=0.01";
     film.load();
   }
 }
 function setupFilms() {
-  if (!reduced.matches) prepare(films[0]);
+  if (!reduced.matches) {
+    prepare(films[0]);
+    trackLoading(0);
+  }
 }
 function updateWatch() {
-  watch.textContent = paused
-    ? tr("▶ Fortsæt", "▶ Resume")
-    : failed
-      ? tr("↻ Prøv igen", "↻ Retry video")
-      : playback === -1
-        ? tr("▶ Se filmen", "▶ Play film")
-        : tr("Ⅱ Pause", "Ⅱ Pause");
+  directFilm.textContent = tr("Åbn video ↗", "Open video ↗");
+  watch.textContent = waiting
+    ? tr("Indlæser…", "Loading…")
+    : paused
+      ? tr("▶ Fortsæt", "▶ Resume")
+      : failed
+        ? tr("↻ Prøv igen", "↻ Retry video")
+        : playback === -1
+          ? tr("▶ Se filmen", "▶ Play film")
+          : tr("Ⅱ Pause", "Ⅱ Pause");
 }
 function stopFilm() {
   paused = false;
@@ -90,6 +120,10 @@ function stopFilm() {
   updateWatch();
 }
 function usePoster() {
+  clearTimeout(waitingTimer);
+  waiting = false;
+  directFilm.href = films[Math.max(0, playback)].dataset.src;
+  directFilm.hidden = false;
   failed = true;
   stopFilm();
   story.classList.add("poster");
@@ -103,6 +137,7 @@ async function playFilm(index) {
   updateWatch();
   const film = films[index];
   prepare(film);
+  trackLoading(index);
   if (film.ended) film.currentTime = 0;
   try {
     await film.play();
@@ -114,6 +149,10 @@ async function playFilm(index) {
   }
 }
 watch.onclick = () => {
+  if (playback >= 0 && films[playback].readyState < 2) {
+    playFilm(playback);
+    return;
+  }
   if (paused) {
     playFilm(playback);
     return;
@@ -142,7 +181,19 @@ films.forEach((film, i) => {
   film.addEventListener("timeupdate", () => {
     if (playback === i) schedule();
   });
+  function showReady() {
+    if (i !== (playback >= 0 ? playback : Number(playhead >= 272 / 546)))
+      return;
+    clearTimeout(waitingTimer);
+    waiting = false;
+    directFilm.hidden = true;
+    updateWatch();
+    schedule();
+  }
+  film.addEventListener("playing", showReady);
+  film.addEventListener("canplay", showReady);
   film.addEventListener("loadeddata", () => {
+    showReady();
     if (i === 0 && (!reduced.matches || playback >= 0)) {
       story.classList.add("ready");
       if (!reduced.matches) prepare(films[1]);
