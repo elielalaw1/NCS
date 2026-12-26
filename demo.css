@@ -862,3 +862,10 @@ dialog {
     font-size: 10px;
   }
 }
+/* Frame the wide source above its bottom margin. Portrait phones already crop the sides. */
+@media (min-aspect-ratio: 3/2), (min-width: 851px) {
+  .cinema .film {
+    height: 110%;
+    object-position: center 38%;
+  }
+}
