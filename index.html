@@ -630,6 +630,7 @@
     >
     <link rel="stylesheet" href="demo.css?v=frame2" />
     <link rel="stylesheet" href="drive.css?v=solo1" />
+    <link rel="stylesheet" href="coverage.css?v=1" />
   </head>
   <body>
     <a class="skip" data-en="Skip to content" href="#indhold">Gå til indhold</a>
@@ -798,24 +799,42 @@
       </section>
       <section class="city" id="ruter">
         <div class="wrap">
-          <small>København · Malmö</small>
-          <h2>På begge sider<br />af Øresund.</h2>
-          <p
-            data-en="From an early flight at Copenhagen Airport to a late dinner in Nyhavn. We cover Denmark and southern Sweden."
+          <small data-en="Denmark &amp; Southern Sweden"
+            >Danmark &amp; Sydsverige</small
           >
-            Fra et tidligt fly i Kastrup til en sen middag i Nyhavn. Vi kører i
-            hele Danmark og Sydsverige.
+          <h2>På begge sider af Øresund.</h2>
+          <p
+            data-en="From Copenhagen and Kastrup Airport across the Øresund Bridge to Malmö, Lund and Helsingborg."
+          >
+            Fra København og Kastrup Lufthavn over Øresundsbroen til Malmö, Lund
+            og Helsingborg.
           </p>
-          <button data-book data-en="Plan another route ↗">
-            Planlæg en anden rute ↗
-          </button>
+        </div>
+        <div class="coverage">
+          <svg
+            aria-hidden="true"
+            viewBox="130 40 1220 1190"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <image href="sound.svg" width="1400" height="1270" />
+          </svg>
+          <div class="credits">
+            ©
+            <a href="https://www.openstreetmap.org/copyright"
+              >OpenStreetMap contributors</a
+            >
+            · <a href="https://openfreemap.org/">OpenFreeMap</a> · OpenMapTiles
+            · OSRM
+          </div>
         </div>
         <div class="journeys">
           <small data-en="Popular routes · Sample fares in DKK"
             >Populære ruter · Eksempelpriser i DKK</small
           >
           <div id="trips"></div>
-          <small data-en="Indicative travel times · Demo"
+          <button class="customTrip" data-book data-en="Plan another route ↗">
+            Planlæg en anden rute ↗</button
+          ><small hidden data-en="Indicative travel times · Demo"
             >Vejledende køretider · Demo</small
           >
         </div>
@@ -976,5 +995,6 @@
     <script src="demo.js?v=solo1"></script>
     <script src="motion.js?v=solo1"></script>
     <script src="drive.js?v=solo1"></script>
+    <script src="coverage.js?v=1"></script>
   </body>
 </html>

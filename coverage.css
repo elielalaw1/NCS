@@ -1,0 +1,174 @@
+.city#ruter {
+  --height: clamp(680px, 57vw, 920px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(350px, 1fr);
+  grid-template-areas: "chart copy" "chart prices";
+  gap: 26px 0;
+  padding: 0 max(5vw, (100vw - 1500px)/2) 0 0;
+  background: radial-gradient(ellipse at 70% 50%, #101b28, #05080d 74%);
+  position: relative;
+  overflow: hidden;
+}
+#ruter .wrap {
+  grid-area: copy;
+  align-self: end;
+  margin: 0;
+  padding: 52px 0 0 5%;
+  max-width: 530px;
+}
+#ruter .wrap small {
+  color: #9eb6c5;
+  letter-spacing: 0.21em;
+  font-size: 11px;
+}
+#ruter h2 {
+  font-size: clamp(47px, 4.7vw, 80px);
+  margin: 16px 0 20px;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+  line-height: 1.04;
+}
+#ruter .wrap p {
+  color: #b4c0cf;
+  font-size: 16px;
+  max-width: 410px;
+  margin: 0;
+}
+#ruter .journeys {
+  grid-area: prices;
+  align-self: start;
+  margin: 0 0 52px 5%;
+  max-width: 500px;
+  background: linear-gradient(130deg, #ffffff0e, #aacaff04);
+  border: 1px solid #bddcff29;
+  border-radius: 20px;
+  padding: 24px 28px;
+  box-shadow: inset 0 1px #ffffff08;
+}
+#ruter .journeys small {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #a6bfce;
+}
+#trips {
+  margin: 14px 0 0;
+}
+#trips button {
+  padding: 15px 0;
+  border-color: #abc7dc30;
+}
+#trips strong {
+  font-size: clamp(16px, 1.4vw, 22px);
+}
+#trips span {
+  font-size: 13px;
+  color: #99adbf;
+}
+#trips button:is(:hover, :focus-visible) strong {
+  color: #a7eaff;
+}
+#ruter .customTrip {
+  margin: 0;
+  padding: 16px 0 0;
+  background: none;
+  color: white;
+  width: 100%;
+  border-radius: 0;
+  text-align: left;
+  border-top: 1px solid #abc7dc30;
+  font-weight: 500;
+}
+.coverage {
+  grid-area: chart;
+  position: relative;
+  min-height: var(--height);
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+}
+.coverage svg {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 66% 64%, #000 38%, transparent 84%);
+}
+.coverage text {
+  font:
+    500 24px "DM Sans",
+    sans-serif;
+  fill: #dbe9f5;
+  stroke: #07101d;
+  stroke-width: 6px;
+  paint-order: stroke;
+  letter-spacing: 0.015em;
+}
+.coverage text.bridge {
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  fill: #a1cfe0;
+}
+.coverage .credits {
+  position: absolute;
+  bottom: 15px;
+  left: 6%;
+  color: #92a3b2;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.credits a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 950px) {
+  .city#ruter {
+    grid-template-columns: 100%;
+    grid-template-areas: "copy" "chart" "prices";
+    padding: 55px 0;
+    gap: 0;
+  }
+  #ruter .wrap,
+  #ruter .journeys {
+    margin: 0 auto;
+    width: 89%;
+    max-width: 570px;
+  }
+  #ruter .wrap {
+    padding: 0;
+  }
+  #ruter h2 {
+    font-size: clamp(42px, 10.5vw, 62px);
+  }
+  #ruter .journeys {
+    padding: 20px;
+  }
+  .coverage {
+    min-height: 0;
+    height: min(119vw, 660px);
+    margin: 4px 0 16px;
+  }
+  .coverage svg {
+    mask-image: radial-gradient(ellipse 72% 66%, black 46%, transparent 89%);
+  }
+  .coverage text {
+    font-size: 32px;
+    stroke-width: 8px;
+  }
+  .coverage text.bridge {
+    font-size: 20px;
+  }
+  .coverage .credits {
+    bottom: 0;
+    font-size: 9px;
+  }
+}
+.coverage svg image {
+  filter: brightness(1.12);
+}
+.coverage svg {
+  mask-image:
+    linear-gradient(transparent, #000 10%, #000 89%, transparent),
+    radial-gradient(ellipse 75% 78%, #000 45%, transparent 90%);
+  mask-composite: intersect;
+}
