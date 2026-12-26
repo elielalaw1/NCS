@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="da">
+  <head>
+<meta name="robots" content="noindex,nofollow">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Nordic Chauffeur Service tilbyder privat chaufførkørsel, lufthavnstransfer og erhvervskørsel med base i København."
+    />
+    <title>Demo · Nordic Chauffeur Service — Privat chauffør i København</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #172a27;
+        --dark: #122723;
+        --paper: #f5f2ea;
+        --gold: #e4c28e;
+        --muted: #52635d;
+        --line: #cfcfc3;
+        --serif: "Instrument Serif", Georgia, serif;
+        --sans: "DM Sans", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.6 var(--sans);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid #aa7342;
+        outline-offset: 5px;
+      }
+      .wrap {
+        width: min(1280px, 100% - 104px);
+        margin: auto;
+      }
+      .dark {
+        background: var(--dark);
+        color: var(--paper);
+      }
+      .bar {
+        border-bottom: 1px solid #ffffff27;
+      }
+      .header {
+        height: 88px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 13px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        line-height: 1.25;
+      }
+      .brand small {
+        display: block;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        margin-top: 4px;
+      }
+      .mark {
+        width: 37px;
+        height: 37px;
+        display: grid;
+        place-items: center;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        font: italic 25px/1 var(--serif);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        font-size: 14px;
+      }
+      nav a:hover,
+      .textlink:hover {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        border: 1px solid transparent;
+        border-radius: 100px;
+        padding: 8px 8px 8px 20px;
+        font-size: 14px;
+        font-weight: 700;
+        min-height: 48px;
+        transition: background 0.22s;
+        color: var(--ink);
+        background: var(--gold);
+      }
+      .pill:hover {
+        background: #f3d9b2;
+      }
+      .pill span {
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        background: #182d2514;
+      }
+      .outline {
+        background: transparent;
+        color: inherit;
+        border-color: #ffffff60;
+      }
+      .outline:hover {
+        background: #ffffff17;
+      }
+      .outline span {
+        background: #ffffff17;
+      }
+      .menu {
+        display: none;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 0.95fr;
+        align-items: center;
+        gap: 36px;
+        padding: 78px 0 84px;
+      }
+      .kicker {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.19em;
+        font-weight: 700;
+        margin: 0 0 22px;
+      }
+      .dark .kicker {
+        color: var(--gold);
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 400;
+        margin: 0;
+        line-height: 0.98;
+      }
+      h1 {
+        font-size: clamp(74px, 8.5vw, 142px);
+        letter-spacing: -0.035em;
+      }
+      h1 em {
+        color: var(--gold);
+        font-weight: 400;
+      }
+      h2 {
+        font-size: clamp(53px, 6.5vw, 92px);
+        letter-spacing: -0.03em;
+      }
+      h3 {
+        font-size: 37px;
+      }
+      .hero p:not(.kicker) {
+        max-width: 385px;
+        color: #d0d9ce;
+        margin: 26px 0 30px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .textlink {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .map {
+        margin: 0;
+        border: 1px solid #ffffff37;
+        border-radius: 5px;
+        padding: 9px;
+      }
+      .map canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+        background: #1a332d;
+        border-radius: 2px;
+      }
+      .map figcaption {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: #d4ded2;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        padding: 11px 6px 3px;
+      }
+      .services {
+        padding: 105px 0 115px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: end;
+        gap: 32px;
+        margin-bottom: 45px;
+      }
+      .split p:not(.kicker) {
+        color: var(--muted);
+        max-width: 365px;
+        margin: 0 0 5px auto;
+      }
+      .service {
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 120px 1fr 1fr 44px;
+        gap: 22px;
+        align-items: center;
+        padding: 24px 12px;
+        transition: background 0.24s;
+      }
+      .service:last-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .service:hover {
+        background: #eae8de;
+      }
+      .service p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .code {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .arrow {
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+      }
+      .contact {
+        padding: 88px 0;
+        background: #e8e8db;
+      }
+      .contact .split {
+        margin: 0;
+        align-items: center;
+      }
+      .contact p:not(.kicker) {
+        color: var(--muted);
+        max-width: 400px;
+        margin: 0 0 22px;
+      }
+      .footer {
+        padding: 37px 0;
+      }
+      .footer .wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+      }
+      .footer p {
+        font-size: 13px;
+        color: #c7d2ca;
+        margin: 0;
+      }
+      .skip {
+        position: absolute;
+        left: 12px;
+        top: -100px;
+        background: var(--gold);
+        color: var(--ink);
+        padding: 10px;
+        z-index: 3;
+      }
+      .skip:focus {
+        top: 12px;
+      }
+      @media (max-width: 950px) {
+        .wrap {
+          width: calc(100% - 64px);
+        }
+        .hero {
+          gap: 26px;
+        }
+        h1 {
+          font-size: clamp(66px, 9vw, 100px);
+        }
+        .service {
+          grid-template-columns: 85px 1fr 1fr 40px;
+        }
+      }
+      @media (max-width: 720px) {
+        .wrap {
+          width: calc(100% - 40px);
+        }
+        .header {
+          height: 72px;
+          justify-content: space-between;
+        }
+        .header > .pill {
+          display: none;
+        }
+        .menu {
+          display: block;
+          background: none;
+          color: inherit;
+          border: 1px solid #ffffff65;
+          border-radius: 40px;
+          padding: 7px 14px;
+          cursor: pointer;
+        }
+        .header {
+          position: relative;
+        }
+        nav {
+          display: none;
+          position: absolute;
+          z-index: 2;
+          inset: calc(100% + 6px) 0 auto;
+          background: #233d36;
+          padding: 20px;
+          border: 1px solid #ffffff40;
+          border-radius: 6px;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 4px;
+        }
+        nav.open {
+          display: flex;
+        }
+        nav a {
+          padding: 10px;
+        }
+        .hero,
+        .split,
+        .contact .split {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        .hero {
+          padding: 54px 0 46px;
+        }
+        h1 {
+          font-size: clamp(64px, 12vw, 92px);
+        }
+        .hero p:not(.kicker) {
+          margin: 20px 0 22px;
+        }
+        .map {
+          margin-top: 5px;
+        }
+        .services,
+        .contact {
+          padding: 64px 0;
+        }
+        .split p:not(.kicker) {
+          margin: 0;
+        }
+        .service {
+          grid-template-columns: 1fr 42px;
+          gap: 8px 14px;
+          padding: 19px 0;
+        }
+        .service .code {
+          grid-column: 1;
+        }
+        .service h3 {
+          grid-column: 1;
+        }
+        .service p {
+          grid-column: 1;
+        }
+        .service .arrow {
+          grid-column: 2;
+          grid-row: 1/4;
+        }
+        .footer .wrap {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+
+      :root {
+        --ink: #121315;
+        --paper: #fff;
+        --dark: #111214;
+        --muted: #57595e;
+        --gold: #eee;
+        --serif: var(--sans);
+        --line: #dedfe2;
+      }
+      .header {
+        height: 74px;
+      }
+      .header,
+      .bar,
+      .dark:has(.header) {
+        color: #111;
+        background: #f6f7f8;
+      }
+      .bar {
+        border-color: #e4e5e6;
+      }
+      .pill,
+      .outline {
+        background: #121315;
+        color: white;
+        padding: 13px 23px;
+        font-weight: 500;
+      }
+      .pill:hover,
+      .outline:hover {
+        background: #36383b;
+      }
+      .pill span {
+        display: none;
+      }
+      .mark {
+        font: 600 19px var(--sans);
+      }
+      .scene {
+        height: 245svh;
+        background: linear-gradient(#f6f7f8 25%, #e0e2e5 72%, #f8f9fa);
+      }
+      .stage {
+        position: sticky;
+        top: 0;
+        height: calc(100svh - 74px);
+        min-height: 580px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .intro {
+        text-align: center;
+        padding: clamp(24px, 5vh, 68px) 16px 0;
+        z-index: 1;
+      }
+      .intro .kicker {
+        display: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 600;
+        letter-spacing: -0.06em;
+        line-height: 1.07;
+      }
+      h1 {
+        font-size: clamp(44px, 5.6vw, 106px);
+      }
+      .intro p {
+        font-size: clamp(16px, 1.4vw, 25px);
+        color: var(--muted);
+        margin: 10px 0 18px;
+      }
+      .stage img {
+        position: absolute;
+        width: min(78vw, 108svh);
+        top: 61%;
+        translate: 0 -50%;
+        filter: drop-shadow(0 13px 8px #1112);
+      }
+      .caption {
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 0 30px;
+        font-size: 14px;
+        z-index: 1;
+      }
+      progress {
+        width: 24%;
+        height: 2px;
+        appearance: none;
+        border: 0;
+        background: #ccc;
+      }
+      progress::-webkit-progress-bar {
+        background: #ccc;
+      }
+      progress::-webkit-progress-value {
+        background: black;
+      }
+      .cars {
+        padding-top: 96px;
+      }
+      .models {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 40px;
+      }
+      .models img {
+        width: 100%;
+        aspect-ratio: 1.65;
+        object-fit: cover;
+        background: #eef0f2;
+        border-radius: 20px;
+        display: block;
+        margin-bottom: 24px;
+      }
+      .models article + article img {
+        object-fit: contain;
+        padding: 7%;
+      }
+      .models p {
+        color: var(--muted);
+        max-width: 430px;
+      }
+      .contact {
+        background: #f4f5f6;
+      }
+      h2 {
+        font-size: clamp(44px, 5vw, 82px);
+      }
+      h3 {
+        font-size: clamp(26px, 2.4vw, 38px);
+      }
+      @media (max-width: 720px) {
+        nav {
+          background: #fff;
+          box-shadow: 0 10px 35px #0001;
+        }
+        .menu {
+          border-color: #ccc;
+        }
+        .stage {
+          min-height: 510px;
+        }
+        .stage img {
+          width: min(116vw, 85svh);
+          top: 65%;
+        }
+        .intro {
+          padding-top: 7svh;
+        }
+        h1 {
+          font-size: clamp(42px, 11vw, 64px);
+          max-width: 470px;
+        }
+        .caption {
+          font-size: 12px;
+        }
+        .caption progress {
+          width: 14%;
+        }
+        .models {
+          grid-template-columns: 1fr;
+        }
+        .scene {
+          height: 200svh;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .scene {
+          height: auto;
+        }
+        .caption progress {
+          display: none;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="studio.css" />
+    <noscript
+      ><style>
+        .story,
+        .fleet {
+          height: auto;
+        }
+        .opening,
+        .vehicles img:first-child {
+          opacity: 1;
+        }
+        .controls,
+        .chooser,
+        .menu {
+          display: none;
+        }
+      </style></noscript
+    >
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <filter id="obsidian" color-interpolation-filters="sRGB">
+          <feColorMatrix type="saturate" values=".15" />
+          <feComponentTransfer>
+            <feFuncR
+              type="table"
+              tableValues="0 .015 .035 .055 .062 .067 .072 .078 .084 .09 .098 .107 .12 .145 .19 .38 .95"
+            />
+            <feFuncG
+              type="table"
+              tableValues="0 .015 .035 .055 .062 .067 .072 .078 .084 .09 .098 .107 .12 .145 .19 .38 .95"
+            />
+            <feFuncB
+              type="table"
+              tableValues="0 .015 .035 .055 .062 .067 .072 .078 .084 .09 .098 .107 .12 .145 .19 .38 .95"
+            />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+    <a class="skip" data-en="Skip to content" href="#indhold">Gå til indhold</a>
+    <div class="dark">
+      <header class="bar">
+        <div class="wrap header">
+          <a class="brand" href="#"
+            ><span class="mono">NCS</span
+            ><span>Nordic<br />Chauffeur Service · Demo</span></a
+          >
+          <nav id="navigation">
+            <a href="#flaade" data-en="Fleet">Bilflåde</a
+            ><a href="#tjenester" data-en="Services">Tjenester</a
+            ><a href="#ruter" data-en="Routes">Ruter</a
+            ><a href="#om" data-en="Airport">Lufthavn</a
+            ><a href="#kontakt" data-en="Contact">Kontakt</a>
+          </nav>
+          <div class="tools">
+            <button id="lang">EN</button
+            ><button
+              class="menu"
+              aria-controls="navigation"
+              aria-expanded="false"
+            >
+              Menu
+            </button>
+          </div>
+        </div>
+      </header>
+    </div>
+    <main id="indhold">
+      <section class="story">
+        <div class="cinema">
+          <img
+            class="shot"
+            src="shot4.webp"
+            fetchpriority="high"
+            alt="Mercedes-Benz EQE"
+          />
+          <video
+            class="film"
+            muted
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            data-src="https://etherealdesign.io/builds/benz/1/scene.mp4"
+          ></video>
+          <video
+            class="film"
+            muted
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            data-src="https://etherealdesign.io/builds/benz/2/scene.mp4"
+          ></video>
+          <div class="shade"></div>
+          <div class="sequence">
+            <h1 class="cue opening" data-en="Private chauffeur in Copenhagen">
+              Privat chauffør i København
+            </h1>
+            <div class="cue arrival">
+              <span data-en="Airport transfers">Lufthavnstransfer</span
+              ><b data-en="From arrivals to your hotel."
+                >Fra Kastrup til hotellet.</b
+              >
+            </div>
+            <div class="cue cabin">
+              <span data-en="Business travel">Erhvervskørsel</span
+              ><b data-en="Room to make a call.">Ro til en samtale.</b>
+            </div>
+            <div class="cue road">
+              <span data-en="Across the Sound">Over Øresund</span
+              ><b data-en="Copenhagen to Malmö.">København til Malmö.</b>
+            </div>
+            <div class="cue closing" data-en="Where shall we pick you up?">
+              Hvor skal vi hente dig?
+            </div>
+          </div>
+          <div class="dock">
+            <a href="#flaade" data-en="Explore cars ↓">Se bilerne ↓</a
+            ><a href="#book" data-book data-en="Book a ride ↗">Book kørsel ↗</a>
+          </div>
+          <progress
+            class="timeline"
+            max="1"
+            value="0"
+            aria-label="Præsentation"
+          ></progress>
+        </div>
+      </section>
+      <section id="flaade" class="fleet">
+        <div class="showroom">
+          <div class="chooser" aria-label="Vælg model">
+            <button>EQE</button><button>V-Class</button
+            ><button>Sprinter</button>
+          </div>
+          <h2>Mercedes-Benz EQE</h2>
+          <p class="description">Elektrisk sedan til møder og private ture.</p>
+          <div class="vehicles">
+            <img src="fleet/295121BE040.webp" alt="EQE" loading="lazy" />
+            <img src="fleet/447815BE040.webp" alt="V-Class" loading="lazy" />
+            <img src="fleet/907745BE040.webp" alt="Sprinter" loading="lazy" />
+          </div>
+          <div class="controls">
+            <button aria-label="Forrige vinkel">←</button><span>360°</span
+            ><button aria-label="Næste vinkel">→</button>
+          </div>
+
+          <div class="facts"></div>
+          <button class="reserve" data-car data-book data-en="Select car">
+            Vælg bil
+          </button>
+        </div>
+      </section>
+      <section class="editor wrap" id="tjenester">
+        <div>
+          <small data-en="Chauffeur service">Chaufførservice</small>
+          <h2 data-en="Your day, your route.">Din dag, din rute.</h2>
+          <div class="routes"></div>
+        </div>
+        <img src="shot6.webp" alt="Mercedes-Benz" loading="lazy" />
+      </section>
+      <section class="city" id="ruter">
+        <div class="wrap">
+          <small>København · Malmö</small>
+          <h2>På begge sider<br />af Øresund.</h2>
+          <p
+            data-en="From an early flight at Copenhagen Airport to a late dinner in Nyhavn. We cover Denmark and southern Sweden."
+          >
+            Fra et tidligt fly i Kastrup til en sen middag i Nyhavn. Vi kører i
+            hele Danmark og Sydsverige.
+          </p>
+          <button data-book data-en="Plan another route ↗">
+            Planlæg en anden rute ↗
+          </button>
+        </div>
+        <div class="journeys">
+          <small data-en="Popular routes · Sample fares in DKK"
+            >Populære ruter · Eksempelpriser i DKK</small
+          >
+          <div id="trips"></div>
+          <small data-en="Indicative travel times · Demo"
+            >Vejledende køretider · Demo</small
+          >
+        </div>
+      </section>
+      <section class="editor wrap" id="om">
+        <img src="shot2.webp" alt="Mercedes-Benz" loading="lazy" />
+        <div>
+          <small data-en="Arriving at Copenhagen Airport"
+            >Ankomst i Kastrup</small
+          >
+          <h2 data-en="We’ll meet you in Terminal&nbsp;3.">
+            Vi mødes i Terminal&nbsp;3.
+          </h2>
+          <p
+            data-en="Look for your name in the arrivals hall after customs. Your chauffeur will help with your bags and walk you to the car."
+          >
+            Se efter dit navn i ankomsthallen, når du har passeret tolden. Din
+            chauffør hjælper med bagagen og følger dig til bilen.
+          </p>
+          <p
+            data-en="Picking up a guest? Add their name and flight number when you plan the ride."
+          >
+            Bestiller du til en gæst? Skriv gæstens navn og flynummer, når du
+            planlægger turen.
+          </p>
+          <button class="airport" data-en="Plan an airport pickup ↗">
+            Planlæg afhentning ↗
+          </button>
+        </div>
+      </section>
+      <section class="quotes">
+        <small data-en="Guest stories · Fictional examples"
+          >Gæsteoplevelser · Fiktive eksempler</small
+        >
+        <blockquote aria-live="polite"></blockquote>
+        <p></p>
+        <button aria-label="Previous">←</button
+        ><button aria-label="Next">→</button>
+      </section>
+      <section class="wrap editor faq" id="faq">
+        <div>
+          <small data-en="Questions and answers">Spørgsmål og svar</small>
+          <h2 data-en="Before your ride">Før turen</h2>
+          <a class="call" href="tel:+4522259200">+45 22 25 92 00 ↗</a>
+        </div>
+        <div>
+          <small data-en="Sample terms · Demo">Eksempelvilkår · Demo</small>
+          <div id="questions"></div>
+        </div>
+      </section>
+    </main>
+    <footer id="kontakt">
+      <div class="wrap">
+        <small>Nordic Chauffeur Service · København</small>
+        <h2 data-en="Where shall we pick you up?">Hvor skal vi hente dig?</h2>
+        <p
+          class="about"
+          data-en="Based in Copenhagen, our chauffeurs drive private guests, business travellers and groups across Denmark and southern Sweden."
+        >
+          Vi har base i København og kører for private gæster, virksomheder og
+          grupper i hele Danmark og Sydsverige.
+        </p>
+        <button data-book data-en="Book a ride ↗">Book kørsel ↗</button>
+        <div class="footlinks">
+          <a href="tel:+4522259200">+45 22 25 92 00</a
+          ><a href="https://wa.me/4522259200">WhatsApp ↗</a
+          ><a href="#ruter" data-en="Routes">Ruter</a
+          ><a href="#tjenester" data-en="Services">Tjenester</a
+          ><a href="#indhold" data-en="Back to top ↑">Til toppen ↑</a>
+        </div>
+        <p>Nordic Chauffeur Service · CVR 00000000 (demo)</p>
+        <p
+          data-en="Demo website · All bookings, personal details and terms are examples."
+        >
+          Demowebsite · Alle bookinger, personoplysninger og vilkår er
+          eksempler.
+        </p>
+      </div>
+    </footer>
+
+    <dialog aria-labelledby="booktitle">
+      <button class="close" aria-label="Close">×</button
+      ><small>Nordic Chauffeur Service · Demo</small>
+      <h2 id="booktitle" data-en="Plan your ride">Planlæg din tur</h2>
+      <form>
+        <label
+          ><span data-en="Pickup">Fra</span
+          ><input
+            name="from"
+            autocomplete="off"
+            required
+            pattern=".*\S.*"
+            list="places"
+            placeholder="København H"
+        /></label>
+        <label
+          ><span data-en="Destination">Til</span
+          ><input
+            name="to"
+            autocomplete="off"
+            required
+            pattern=".*\S.*"
+            list="places"
+            placeholder="CPH Airport"
+        /></label>
+        <datalist id="places">
+          <option>København H</option>
+          <option>CPH Airport</option>
+          <option>Nyhavn</option>
+          <option>Malmö Central</option>
+        </datalist>
+        <label
+          ><span data-en="Date">Dato</span
+          ><input type="date" name="date" required
+        /></label>
+        <label
+          ><span data-en="Time · Copenhagen">Tid · København</span
+          ><input type="time" name="time" required
+        /></label>
+        <label
+          ><span data-en="Passengers">Passagerer</span
+          ><input
+            type="number"
+            name="count"
+            value="1"
+            min="1"
+            max="15"
+            required
+        /></label>
+        <label
+          ><span data-en="Vehicle">Bil</span
+          ><select name="car">
+            <option>EQE</option>
+            <option>V-Class</option>
+            <option>Sprinter</option>
+          </select></label
+        >
+        <label class="wide"
+          ><span data-en="Service">Tjeneste</span
+          ><select name="service"></select
+        ></label>
+        <label class="wide"
+          ><span data-en="Guest name (optional)">Gæstens navn (valgfrit)</span
+          ><input name="guest" maxlength="64" autocomplete="off"
+        /></label>
+        <label class="wide" id="flight"
+          ><span data-en="Flight number (optional)">Flynummer (valgfrit)</span
+          ><input name="flightCode" maxlength="12" placeholder="SK 1234"
+        /></label>
+        <output class="wide" id="fare"></output>
+        <button class="wide" data-en="Review trip →">Se rejseplan →</button>
+      </form>
+      <div id="summary" hidden>
+        <p></p>
+        <button id="edit" data-en="Edit">Redigér</button>
+        <button id="confirm" data-en="Finish demo">Afslut demo</button>
+      </div>
+      <p
+        class="notice"
+        data-en="Demo only. No details are sent and no ride is booked."
+      >
+        Kun demo. Ingen oplysninger sendes, og ingen bil bestilles.
+      </p>
+    </dialog>
+    <script src="demo.js"></script>
+    <script src="motion.js"></script>
+  </body>
+</html>

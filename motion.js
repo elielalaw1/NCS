@@ -1,0 +1,266 @@
+const story = document.querySelector(".story");
+const fleet = document.querySelector(".fleet");
+const films = [...document.querySelectorAll(".film")];
+const vehicles = [...document.querySelectorAll(".vehicles img")];
+const tabs = [...document.querySelectorAll(".chooser button")];
+const controls = document.querySelector(".controls");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const names = ["EQE", "V-Class", "Sprinter"];
+const details = [
+  "Elektrisk sedan til møder og private ture.",
+  "Til familien med bagage eller kolleger på samme rute.",
+  "Til større grupper på vej til konferencer og arrangementer.",
+];
+const series = ["295121", "447815", "907745"];
+const clamp = (n) => Math.max(0, Math.min(1, n));
+const smooth = (n) => n * n * (3 - 2 * n);
+const offsets = [0, 0, 0];
+let current = -1,
+  manual = 0;
+function source(model, index) {
+  return (
+    "fleet/" +
+    series[model] +
+    "BE" +
+    String(index * 10).padStart(3, "0") +
+    ".webp"
+  );
+}
+const pool = new Map();
+function load(url) {
+  if (!pool.has(url)) {
+    const image = new Image();
+    image.onload = schedule;
+    image.src = url;
+    pool.set(url, image);
+    if (pool.size > 30) pool.delete(pool.keys().next().value);
+  }
+  return pool.get(url);
+}
+function progressOf(element) {
+  const rect = element.getBoundingClientRect();
+  return clamp(
+    -rect.top /
+      Math.max(1, rect.height - element.firstElementChild.offsetHeight),
+  );
+}
+const cues = [...document.querySelectorAll(".cue")];
+const timings = [
+  [-0.09, 0.105],
+  [0.11, 0.265],
+  [0.285, 0.48],
+  [0.635, 0.8],
+  [0.875, 1.1],
+];
+const timeline = document.querySelector(".timeline");
+let playhead = progressOf(story);
+let fleetPosition = progressOf(fleet) * 3;
+function setupFilms() {
+  if (reduced.matches) return;
+  for (const film of films) {
+    if (film.hasAttribute("src")) continue;
+    film.preload = "auto";
+    film.src = film.dataset.src;
+  }
+}
+function usePoster() {
+  story.classList.add("poster");
+  schedule();
+}
+let lastTick = 0;
+function paint(now = performance.now()) {
+  const still = reduced.matches || story.classList.contains("poster");
+  const target = still ? 0 : progressOf(story);
+  const elapsed = Math.min(42, now - lastTick);
+  lastTick = now;
+  if (still || Math.abs(target - playhead) < 0.0006) playhead = target;
+  else {
+    playhead += (target - playhead) * (1 - Math.exp(-elapsed / 145));
+    schedule();
+  }
+  const p = playhead;
+  const frame = Math.round(p * 546);
+  const active = frame < 272 ? 0 : 1;
+  films.forEach((film, i) => {
+    const visible = !still && active === i && film.readyState >= 2;
+    if (visible || still || film.error)
+      film.style.opacity = visible ? "1" : "0";
+    if (visible) films[1 - i].style.opacity = "0";
+    if (!film.seeking && film.duration && !still) {
+      const local = i ? Math.max(0, frame - 272) : Math.min(frame, 271);
+      const time = local / 24;
+      if (Math.abs(film.currentTime - time) > 0.018) film.currentTime = time;
+    }
+  });
+  cues.forEach((cue, i) => {
+    const [start, end] = timings[i];
+    const enter = smooth(clamp((p - start) / 0.045));
+    const leave = smooth(clamp((p - end + 0.042) / 0.042));
+    const visible = enter * (1 - leave);
+    cue.style.opacity = visible;
+    cue.style.visibility = visible > 0 ? "visible" : "hidden";
+    if (visible > 0) {
+      const drift = (p - start) / (end - start) - 0.5;
+      const x = (i === 1 ? -1 : i === 3 ? 1 : 0) * (1 - enter) * 54;
+      const y = (1 - enter) * 36 - leave * 32 - drift * 18;
+      cue.style.transform =
+        "translate3d(" +
+        x +
+        "px," +
+        y +
+        "px,0) scale(" +
+        (1 + drift * 0.045) +
+        ")";
+    }
+  });
+  timeline.value = p;
+  const bounds = fleet.getBoundingClientRect();
+
+  if (bounds.top > innerHeight * 1.35 || bounds.bottom < -innerHeight) return;
+  const destination = reduced.matches ? manual + 0.5 : progressOf(fleet) * 3;
+  if (reduced.matches || Math.abs(destination - fleetPosition) < 0.00025)
+    fleetPosition = destination;
+  else {
+    fleetPosition +=
+      (destination - fleetPosition) * (1 - Math.exp(-elapsed / 115));
+    schedule();
+  }
+  const position = fleetPosition;
+  const model = Math.min(2, Math.floor(position));
+  if (current !== model) {
+    current = model;
+    tabs.forEach((tab, i) =>
+      tab.setAttribute("aria-pressed", String(i === model)),
+    );
+    fleet.querySelector("h2").textContent = "Mercedes-Benz " + names[model];
+    fleet.querySelector(".description").textContent = tr(
+      details[model],
+      [
+        "Electric sedan for meetings and private rides.",
+        "For families with luggage or colleagues sharing a ride.",
+        "For groups travelling to hotels and events.",
+      ][model],
+    );
+    one(".facts").textContent =
+      capacity[model] +
+      tr(" passagerer · ", " passengers · ") +
+      [2, 5, 12][model] +
+      tr(" kufferter · ", " bags · ") +
+      tr(
+        ["Klimaanlæg", "Skydedøre", "Højt tag"][model],
+        ["Climate control", "Sliding doors", "High roof"][model],
+      ) +
+      " · Demo";
+    one("[data-car]").textContent =
+      tr("Vælg ", "Select ") + names[model] + " ↗";
+  }
+  const boundary = Math.abs(position - Math.round(position));
+  const strength =
+    position > 0.5 && position < 2.5
+      ? 0.52 + 0.48 * smooth(clamp(boundary / 0.15))
+      : 1;
+  for (const item of fleet.querySelectorAll("h2,.description,.facts")) {
+    item.style.opacity = strength;
+    item.style.transform =
+      "translateY(" +
+      (position - model < 0.5 ? 1 : -1) * 10 * (1 - strength) +
+      "px)";
+  }
+  vehicles.forEach((img, i) => {
+    const local = position - i;
+    const mix = reduced.matches
+      ? Number(model === i)
+      : smooth(
+          clamp(
+            Math.min(
+              i === 0 ? 1 : (local + 0.21) / 0.42,
+              i === 2 ? 1 : (1.21 - local) / 0.42,
+            ),
+          ),
+        );
+    img.style.opacity = mix;
+    if (local < -0.48 || local > 1.48) return;
+    const angle = Math.round(36 * clamp((local - 0.22) / 0.56));
+    const index = (4 + angle + offsets[i]) % 36;
+    const url = source(i, index);
+    const frame = load(url);
+    if (frame.complete && frame.naturalWidth && img.getAttribute("src") !== url)
+      img.src = url;
+    for (const step of [-1, 1, -2, 2, -3, 3])
+      load(source(i, (index + step + 36) % 36));
+    const shift = (local < 0.5 ? 1 : -1) * (1 - mix);
+    img.style.transform =
+      "translate3d(" +
+      shift * 48 +
+      "%,0,0) scale(" +
+      (1 - (1 - mix) * 0.18) +
+      ")";
+  });
+}
+let pending = false;
+function schedule() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    paint();
+  });
+}
+tabs.forEach(
+  (tab, i) =>
+    (tab.onclick = () => {
+      manual = i;
+      if (!reduced.matches)
+        scrollTo({
+          top:
+            scrollY +
+            fleet.getBoundingClientRect().top +
+            ((fleet.offsetHeight - fleet.firstElementChild.offsetHeight) *
+              (i + 0.22)) /
+              3,
+          behavior: "smooth",
+        });
+      schedule();
+    }),
+);
+controls.querySelectorAll("button").forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      if (current < 0) return;
+      const count = 36;
+      offsets[current] = (offsets[current] + (i ? 1 : -1) + count) % count;
+      schedule();
+    }),
+);
+addEventListener("scroll", schedule, { passive: true });
+addEventListener("resize", schedule);
+reduced.addEventListener("change", () => {
+  setupFilms();
+  schedule();
+});
+paint();
+
+for (const film of films) {
+  film.addEventListener("error", usePoster);
+  for (const event of ["loadeddata", "seeked"])
+    film.addEventListener(event, schedule);
+}
+
+setupFilms();
+const surface = document.querySelector(".vehicles");
+let startX;
+surface.onpointerdown = (e) => {
+  if (current < 0) return;
+  surface.setPointerCapture(e.pointerId);
+  startX = e.clientX;
+};
+surface.onpointermove = (e) => {
+  if (!surface.hasPointerCapture(e.pointerId) || current < 0) return;
+  const step = 12;
+  const delta = Math.trunc((e.clientX - startX) / step);
+  if (!delta) return;
+  const n = 36;
+  offsets[current] = (offsets[current] + (delta % n) + n) % n;
+  startX += delta * step;
+  schedule();
+};
