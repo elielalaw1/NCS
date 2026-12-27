@@ -82,6 +82,10 @@ document.querySelectorAll(".quotes button").forEach(
     (b.onclick = () => {
       quote = (quote + (i ? 1 : -1) + reviews.length) % reviews.length;
       review();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        for (const el of document.querySelectorAll(".quotes blockquote, .quotes p"))
+          el.animate([{opacity:0,translate:"0 9px"},{opacity:1,translate:"0 0"}],
+                     {duration:460,easing:"ease-out"});
     }),
 );
 const dialog = one("dialog"),
@@ -213,7 +217,16 @@ function render() {
           const preload = new Image();
           preload.src = src;
           preload.decode().then(() => {
-            if (photo.dataset.request !== src) return;
+            if (!detail.isConnected || photo.dataset.request !== src) return;
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              const old = photo.cloneNode();
+              old.alt = "";
+              old.className = "outgoing";
+              photo.parentNode.append(old);
+              old.animate([{opacity:1}, {opacity:0}], {duration:420, fill:"forwards"})
+                .finished.then(() => old.remove());
+            }
+            photo.loading = "eager";
             photo.src = src;
             photo.classList.remove("unfold");
             void photo.offsetWidth;
@@ -369,7 +382,7 @@ const serviceReveal = new IntersectionObserver((entries, observer) => {
     observer.unobserve(entry.target);
   }
 }, { threshold: 0.12 });
-document.querySelectorAll("#tjenester > img, #tjenester > div").forEach(
+document.querySelectorAll("#tjenester .service-photo img, #tjenester > div:not(.service-photo)").forEach(
   element => {
     element.classList.add("await-reveal");
     serviceReveal.observe(element);

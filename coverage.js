@@ -188,8 +188,16 @@
   const list = document.querySelector("#trips");
   function highlight(e) {
     const button = e.target.closest("button");
+    const index = button ? [...list.children].indexOf(button) : -1;
     if (button && visible) cancelled = true;
-    selected = button ? [...list.children].indexOf(button) : -1;
+    if (index === selected) return;
+    selected = index;
+    for (const {base} of trails) base.getAnimations().forEach(a => a.cancel());
+    if (selected >= 0 && !quiet.matches) {
+      const {base, length} = trails[selected];
+      base.animate({strokeDasharray:[length+"px",length+"px"],strokeDashoffset:[length+"px","0px"]},
+                   {duration:850,easing:"ease-in-out"});
+    }
     draw(clock);
   }
   list.addEventListener("pointerover", highlight);

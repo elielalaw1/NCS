@@ -413,6 +413,29 @@ function setAngle(model, layer, index, image) {
 }
 let scrollPosition = 0;
 let lastDraw = 0;
+let blend = 0;
+let idleStep = 0;
+let idleTimer;
+function rest() {
+  clearTimeout(idleTimer);
+  if (idleStep) {
+    idleStep = 0;
+    schedule();
+  }
+  if (reduced.matches || document.hidden || fleet.matches(":active")) return;
+  idleTimer = setTimeout(() => {
+    const rect = fleet.getBoundingClientRect();
+    if (rect.top > 1 || rect.bottom < innerHeight - 1 || reduced.matches) return;
+    // One small turn using actual neighbouring frames, then hold.
+    idleStep = 1;
+    schedule();
+  }, 6500);
+}
+for (const event of ["scroll", "pointerdown", "pointerup", "keydown"])
+  addEventListener(event, rest, { passive: true });
+document.addEventListener("visibilitychange", rest);
+reduced.addEventListener("change", rest);
+rest();
 function refreshSalon() {
   fleet.dataset.focus = String(current);
   tabs.forEach((tab, i) =>
@@ -427,6 +450,7 @@ function refreshSalon() {
     [2, 5][current] +
     tr(" kufferter", " bags");
   ride.textContent = "Book " + names[current] + " ↗";
+  if (typeof decorateActions === "function") decorateActions();
 }
 tabs.forEach(
   (tab, i) =>
@@ -453,7 +477,7 @@ function drawCars() {
     ? current
     : clamp(-box.top / Math.max(1, box.height - fleet.offsetHeight));
   const now = performance.now();
-  const elapsed = Math.min(48, now - lastDraw);
+  const elapsed = Math.min(120, now - lastDraw);
   lastDraw = now;
   if (reduced.matches || Math.abs(target - scrollPosition) < 0.0003)
     scrollPosition = target;
@@ -467,10 +491,20 @@ function drawCars() {
     current = model;
     refreshSalon();
   }
-  const mix = smooth(clamp((progress - 0.435) / 0.13));
+  // Settle visually even when the scroll position stops halfway.
+  if (reduced.matches || Math.abs(current - blend) < .001) blend = current;
+  else {
+    blend += Math.sign(current - blend) * Math.min(elapsed / 510, Math.abs(current - blend));
+    schedule();
+  }
+  const mix = smooth(blend);
+  fleet.style.setProperty("--light-x", (38 + mix * 24) + "%");
   const title = fleet.querySelector("h2");
+  const label = names[Number(mix >= .5)];
+  if (title.textContent !== label) title.textContent = label;
   title.style.opacity = Math.abs(1 - 2 * mix);
-  title.style.transform = "translateY(" + (mix - current) * -50 + "px)";
+  title.style.filter = "blur(" + (1 - Math.abs(1 - 2 * mix)) * 7 + "px)";
+  title.style.transform = "translateY(" + (mix - Number(mix >= .5)) * -50 + (reduced.matches ? 0 : (progress - .5) * 24) + "px)";
   machines.forEach((car, i) => {
     const alpha = i ? mix : 1 - mix;
     car.style.opacity = alpha;
@@ -478,8 +512,9 @@ function drawCars() {
     car.style.transform = `translate3d(${direction * (1 - alpha) * 62}%,0,0) scale(${1 - (1 - alpha) * 0.15})`;
     if ((!i && progress > 0.68) || (i && progress < 0.32)) return;
     const phase = clamp((progress - (i ? 0.59 : 0.035)) / 0.375);
-    const difference = spinOffsets[i] - spin[i];
-    if (reduced.matches || Math.abs(difference) < 0.002) spin[i] = spinOffsets[i];
+    const desired = spinOffsets[i] + idleStep + (1 - alpha) * 2;
+    const difference = desired - spin[i];
+    if (reduced.matches || Math.abs(difference) < 0.002) spin[i] = desired;
     else {
       spin[i] += difference * (1 - Math.exp(-elapsed / 58));
       schedule();
@@ -496,6 +531,8 @@ function drawCars() {
     if (first.decoded) setAngle(i, base, index, first);
     if (second.decoded) setAngle(i, overlay, next, second);
     const fraction = !first.decoded ? 1 : !second.decoded ? 0 : angle - index;
+    car.dataset.angle = Math.round(angle) % 36;
+    car.style.setProperty("--offset", Math.sin(angle * Math.PI / 18) * 1.4 + "%");
     base.style.opacity = 1 - fraction;
     overlay.style.opacity = fraction;
   });
@@ -508,6 +545,7 @@ controls
   .querySelectorAll("button")
   .forEach((button, i) => (button.onclick = () => rotate(i ? 1 : -1)));
 machines.forEach((car, i) => {
+  car.dataset.angle = "4";
   let origin;
   car.onpointerdown = (e) => {
     origin = e.clientX;
