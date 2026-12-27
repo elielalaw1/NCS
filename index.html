@@ -632,6 +632,7 @@
     <link rel="stylesheet" href="drive.css?v=solo1" />
     <link rel="stylesheet" href="coverage.css?v=journey3" />
     <link rel="stylesheet" href="finish.css" />
+    <link rel="stylesheet" href="signature.css" />
   </head>
   <body>
     <a class="skip" data-en="Skip to content" href="#indhold">Gå til indhold</a>
@@ -639,8 +640,7 @@
       <header class="bar">
         <div class="wrap header">
           <a class="brand" href="#"
-            ><span class="mono">NCS</span
-            ><span>Nordic<br />Chauffeur Service · Demo</span></a
+            ><img src="ncs.svg" width="108" height="27" alt="Nordic Chauffeur Service" /></a
           >
           <nav id="navigation">
             <a href="#flaade" data-en="Fleet">Bilflåde</a
@@ -889,30 +889,31 @@
     </main>
     <footer id="kontakt">
       <div class="wrap">
-        <small>Nordic Chauffeur Service · København</small>
-        <h2 data-en="Where shall we pick you up?">Hvor skal vi hente dig?</h2>
-        <p
-          class="about"
-          data-en="Based in Copenhagen, our chauffeurs drive private guests, business travellers and groups across Denmark and southern Sweden."
-        >
-          Vi har base i København og kører for private gæster, virksomheder og
-          grupper i hele Danmark og Sydsverige.
-        </p>
-        <button data-book data-en="Book a ride ↗">Book kørsel ↗</button>
-        <div class="footlinks">
-          <a href="tel:+4522259200">+45 22 25 92 00</a
-          ><a href="https://wa.me/4522259200">WhatsApp ↗</a
-          ><a href="#ruter" data-en="Routes">Ruter</a
-          ><a href="#tjenester" data-en="Services">Tjenester</a
-          ><a href="#indhold" data-en="Back to top ↑">Til toppen ↑</a>
-        </div>
-        <p>Nordic Chauffeur Service · CVR 00000000 (demo)</p>
-        <p
+        <div class="signature-info">
+          <section>
+            <a class="call" href="tel:+4522259200">+45 22 25 92 00</a
+          >
+            <p>Nordic Chauffeur Service · København<br>CVR 00000000 (demo)</p>
+            <p
           data-en="Demo website · All bookings, personal details and terms are examples."
         >
           Demowebsite · Alle bookinger, personoplysninger og vilkår er
           eksempler.
         </p>
+          </section>
+          <div class="explore" role="navigation"><small data-en="Explore">Udforsk</small>
+            <a href="#flaade" data-en="Fleet">Bilflåde</a>
+            <a href="#tjenester" data-en="Services">Tjenester</a
+          ><a href="#ruter" data-en="Routes">Ruter</a
+          ><a href="#indhold" data-en="Back to top ↑">Til toppen ↑</a>
+          </div>
+          <aside><small data-en="Contact">Kontakt</small>
+            <button data-book data-en="Book a ride ↗">Book kørsel ↗</button>
+            <a href="https://wa.me/4522259200">WhatsApp ↗</a
+          >
+          </aside>
+        </div>
+        <svg class="signature-mark" viewBox="0 0 258 64" fill="currentColor" role="img" aria-label="NCS"><g data-center="14 32"><path transform="translate(9 0) skewX(-8)" d="M0 62V2H17V62Z"/></g><g data-center="44 32"><path transform="translate(9 0) skewX(-8)" d="M16.5 2H19L61.5 43V62H59L16.5 21Z"/></g><g data-center="74 32"><path transform="translate(9 0) skewX(-8)" d="M61 2H78V62H61Z"/></g><clipPath id="slice3"><rect width="258" height="32.5" y="0"/></clipPath><g data-center="119 16"><path transform="translate(9 0) skewX(-8)" d="M164 2L152 16H118C107 16 101 22 101 32S107 48 118 48H164L152 62H117C96 62 83 50 83 32S96 2 117 2Z" clip-path="url(#slice3)"/></g><clipPath id="slice4"><rect width="258" height="32.5" y="31.5"/></clipPath><g data-center="119 48"><path transform="translate(9 0) skewX(-8)" d="M164 2L152 16H118C107 16 101 22 101 32S107 48 118 48H164L152 62H117C96 62 83 50 83 32S96 2 117 2Z" clip-path="url(#slice4)"/></g><clipPath id="slice5"><rect width="258" height="32.5" y="0"/></clipPath><g data-center="206 16"><path transform="translate(9 0) skewX(-8)" d="M249 2L237 16H189C181 16 181 25 189 25H224C251 25 250 62 224 62H160L172 48H222C230 48 230 39 222 39H187C160 39 161 2 187 2Z" clip-path="url(#slice5)"/></g><clipPath id="slice6"><rect width="258" height="32.5" y="31.5"/></clipPath><g data-center="206 48"><path transform="translate(9 0) skewX(-8)" d="M249 2L237 16H189C181 16 181 25 189 25H224C251 25 250 62 224 62H160L172 48H222C230 48 230 39 222 39H187C160 39 161 2 187 2Z" clip-path="url(#slice6)"/></g></svg>
       </div>
     </footer>
 
@@ -998,5 +999,6 @@
     <script src="drive.js?v=journey3"></script>
     <script src="coverage.js?v=journey3"></script>
     <script src="finish.js"></script>
+    <script src="signature.js"></script>
   </body>
 </html>
