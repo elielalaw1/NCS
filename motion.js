@@ -102,12 +102,23 @@ const pool = new Map();
 function load(url) {
   if (!pool.has(url)) {
     const image = new Image();
-    image.onload = schedule;
+    image.onload = async () => {
+      try {
+        await image.decode();
+        image.decoded = true;
+        schedule();
+      } catch {
+        pool.delete(url);
+      }
+    };
     image.src = url;
     pool.set(url, image);
     if (pool.size > 30) pool.delete(pool.keys().next().value);
   }
-  return pool.get(url);
+  const image = pool.get(url);
+  pool.delete(url);
+  pool.set(url, image);
+  return image;
 }
 function progressOf(element) {
   const rect = element.getBoundingClientRect();
@@ -285,14 +296,24 @@ document.addEventListener("visibilitychange", () => {
 });
 one("#lang").addEventListener("click", updateWatch);
 let lastTick = 0;
+let velocity = 0;
 function paint(now = performance.now()) {
   const still = reduced.matches || story.classList.contains("poster");
   const target = still ? 0 : progressOf(story);
   const elapsed = Math.min(42, now - lastTick);
   lastTick = now;
-  if (still || Math.abs(target - playhead) < 0.0006) playhead = target;
+  if (still || Math.abs(target - playhead) < 0.0003) {
+    playhead = target;
+    velocity = 0;
+  }
   else {
-    playhead += (target - playhead) * (1 - Math.exp(-elapsed / 145));
+    // Critically damped motion, with no overshoot on direction changes.
+    const delta = playhead - target;
+    if (velocity * delta > 0) velocity = 0;
+    const decay = Math.exp(-elapsed / 85);
+    const slope = velocity + delta / 85;
+    playhead = target + (delta + slope * elapsed) * decay;
+    velocity = (velocity - slope * elapsed / 85) * decay;
     schedule();
   }
   if (
@@ -300,6 +321,7 @@ function paint(now = performance.now()) {
     story.getBoundingClientRect().bottom < innerHeight * 0.45
   )
     stopFilm();
+  if (playback >= 0 && !films[playback].paused && !document.hidden) schedule();
   const p =
     playback >= 0
       ? clamp((films[playback].currentTime * 24 + (playback ? 272 : 0)) / 546)
@@ -317,7 +339,7 @@ function paint(now = performance.now()) {
     if (visible) films[1 - i].style.opacity = "0";
     if (playback < 0 && !film.seeking && film.duration && !still) {
       const local = i ? Math.max(0, frame - 272) : Math.min(frame, 271);
-      const time = local / 24;
+      const time = Math.min((local + 0.25) / 24, film.duration - 0.001);
       if (Math.abs(film.currentTime - time) > 0.018) film.currentTime = time;
     }
   });
@@ -373,7 +395,22 @@ const ride = one(".chooseRide");
 
 const collection = one(".collection");
 const spinOffsets = [0, 0];
-const displayedAngles = [4, 4];
+const spin = [0, 0];
+const layers = vehicles.map((base) => {
+  const next = base.cloneNode(false);
+  next.alt = "";
+  next.style.opacity = "0";
+  next.style.mixBlendMode = "plus-lighter";
+  base.parentElement.style.isolation = "isolate";
+  base.after(next);
+  return [base, next];
+});
+function setAngle(model, layer, index, image) {
+  if (layer.src === image.src && layer.style.transform) return;
+  const [x, y] = alignment[model][index];
+  layer.src = image.src;
+  layer.style.transform = `translate(${x / 19.2}%,${y / 10.8}%)`;
+}
 let scrollPosition = 0;
 let lastDraw = 0;
 function refreshSalon() {
@@ -441,20 +478,30 @@ function drawCars() {
     car.style.transform = `translate3d(${direction * (1 - alpha) * 62}%,0,0) scale(${1 - (1 - alpha) * 0.15})`;
     if ((!i && progress > 0.68) || (i && progress < 0.32)) return;
     const phase = clamp((progress - (i ? 0.59 : 0.035)) / 0.375);
-    const index = (4 + Math.round(phase * 36) + spinOffsets[i]) % 36;
-    const frame = load(source(i, index));
-    for (const step of [1, -1, 2, -2, 3, -3])
+    const difference = spinOffsets[i] - spin[i];
+    if (reduced.matches || Math.abs(difference) < 0.002) spin[i] = spinOffsets[i];
+    else {
+      spin[i] += difference * (1 - Math.exp(-elapsed / 58));
+      schedule();
+    }
+    const angle = ((4 + phase * 36 + spin[i]) % 36 + 36) % 36;
+    const index = Math.floor(angle);
+    const next = (index + 1) % 36;
+    const first = load(source(i, index));
+    const second = load(source(i, next));
+    for (const step of [-1, 2, -2, 3, -3, 4])
       load(source(i, (index + step + 36) % 36));
-    if (!frame.complete || !frame.naturalWidth || displayedAngles[i] === index)
-      return;
-    displayedAngles[i] = index;
-    const [x, y] = alignment[i][index];
-    vehicles[i].src = frame.src;
-    vehicles[i].style.transform = `translate(${x / 19.2}%,${y / 10.8}%)`;
+    if (!first.decoded && !second.decoded) return;
+    const [base, overlay] = layers[i];
+    if (first.decoded) setAngle(i, base, index, first);
+    if (second.decoded) setAngle(i, overlay, next, second);
+    const fraction = !first.decoded ? 1 : !second.decoded ? 0 : angle - index;
+    base.style.opacity = 1 - fraction;
+    overlay.style.opacity = fraction;
   });
 }
 function rotate(delta) {
-  spinOffsets[current] = (spinOffsets[current] + (delta % 36) + 36) % 36;
+  spinOffsets[current] += delta;
   schedule();
 }
 controls
@@ -470,11 +517,12 @@ machines.forEach((car, i) => {
   car.onpointermove = (e) => {
     if (!car.hasPointerCapture(e.pointerId)) return;
     const step = Math.max(9, Math.min(18, car.clientWidth / 32));
-    const delta = Math.trunc((e.clientX - origin) / step);
-    if (!delta) return;
+    const delta = (e.clientX - origin) / step;
+    if (!delta || (reduced.matches && Math.abs(delta) < 1)) return;
 
-    rotate(delta);
-    origin += delta * step;
+    const move = reduced.matches ? Math.trunc(delta) : delta;
+    rotate(move);
+    origin += move * step;
   };
   car.onkeydown = (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
