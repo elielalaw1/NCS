@@ -1,4 +1,4 @@
-footer#kontakt {background:#f6f5f2;color:#101113;padding:clamp(42px,5vw,86px) 0 2vw;border-top:1px solid #10111324}
+footer#kontakt {background:#000;color:#fff;padding:clamp(42px,5vw,86px) 0 2vw;border-top:1px solid #ffffff24}
 #kontakt::before {content:none}
 #kontakt .wrap {width:94%;max-width:none;margin:auto}
 .signature-info {display:grid;grid-template-columns:2fr 1fr 1fr;gap:4vw;align-items:start}
@@ -7,7 +7,7 @@ footer#kontakt {background:#f6f5f2;color:#101113;padding:clamp(42px,5vw,86px) 0 
 #kontakt .call {font-size:clamp(26px,4vw,86px);font-weight:550;letter-spacing:-.055em;line-height:1.1;white-space:nowrap}
 #kontakt p {color:inherit;font-size:12px;line-height:1.5;margin:12px 0;max-width:38ch}
 .signature-info .explore,.signature-info aside {display:grid;justify-items:start;gap:10px;font-size:clamp(14px,1.15vw,20px)}
-.signature-info small {color:#806949;opacity:1;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px}
+.signature-info small {color:#c6b89e;opacity:1;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px}
 #kontakt button {padding:0;background:none;color:inherit;font:inherit;border:0;border-radius:0;box-shadow:none}
 #kontakt button:hover {text-decoration:underline;text-underline-offset:4px}
 .signature-mark {display:block;width:100%;margin-top:5vw;overflow:visible;touch-action:pan-y}

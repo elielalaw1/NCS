@@ -330,6 +330,9 @@ function revealIntro(p, still) {
   ignition.style.setProperty("--spark", spark);
   ignition.style.setProperty("--lamp-opacity", (0.64 + 0.36 * spark) * (1 - fade));
   ignition.hidden = reveal === 1;
+  // Trigger once per reveal, even if the visitor pauses midway.
+  if (t >= 0.39) introBar.classList.add("lit");
+  else if (t < 0.27) introBar.classList.remove("lit");
   introBar.style.setProperty("--nav-light", nav);
   introBar.classList.toggle("dimmed", nav < 0.1);
 }
