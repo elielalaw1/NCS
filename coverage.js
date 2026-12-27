@@ -99,20 +99,47 @@
     raf = 0,
     clock = 0,
     previous = 0;
+  // One crossing per visit. Ease back to the full network for fare selection.
+  const overview = () => mobile.matches ? [160, 60, 1130, 1250] : [100, 40, 1300, 1200];
+  const ease = (n) => {
+    const t = Math.max(0, Math.min(1, n));
+    return t * t * (3 - 2 * t);
+  };
+  let tour = 0;
+  let cancelled = false;
+  let zoom = 0;
+  let crossing = 0;
+  const bridge = trails[1];
+  function camera(dt) {
+    tour += dt;
+    if (!cancelled) {
+      crossing = ease((tour - 0.6) / 6);
+      zoom = ease(tour / 1.7) * (1 - ease((tour - 6.5) / 1.8));
+    } else zoom = Math.max(0, zoom - dt * 2);
+    const [x, y, w, h] = overview();
+    // Look ahead along the bridge, smoothing out bends at the interchanges.
+    const point = bridge.base.getPointAtLength(bridge.length * crossing);
+    const cx = (x + w / 2) * (1 - zoom) +
+      (point.x * 0.32 + (545 + 370 * crossing) * 0.68) * zoom;
+    const cy = (y + h / 2) * (1 - zoom) + (point.y * 0.45 + 925 * 0.55) * zoom;
+    const scale = 1 + zoom * (mobile.matches ? 0.88 : 1.15);
+    svg.setAttribute("viewBox", [cx - w / scale / 2, cy - h / scale / 2,
+      w / scale, h / scale].join(" "));
+  }
   function draw(time) {
     trails.forEach(({ group, base, length, tail, head }, i) => {
-      const t =
+      const t = i === 1 && zoom > 0 ? crossing :
         (time / [11, 17, 13, 16, 23, 21][i] +
           [0.36, 0.42, 0.8, 0.24, 0.63, 0.53][i]) %
         1;
       const distance = t * length;
       const pos = base.getPointAtLength(distance);
       const opacity =
-        selected < 0 ? config.intensity : selected === i ? 1 : 0.14;
+        selected < 0 ? config.intensity * (i === 1 ? 1 : 1 - zoom * 0.86) : selected === i ? 1 : 0.14;
       group.setAttribute("opacity", opacity);
       base.setAttribute("stroke-width", i === selected ? 5 : i === 1 ? 3 : 2);
       const fade = Math.min(1, t * 12, (1 - t) * 12) * (i === 1 ? 1 : 0.84);
-      head.setAttribute("opacity", fade);
+      head.setAttribute("opacity", i === 1 ? Math.max(fade, zoom) : fade);
       head.setAttribute("transform", "translate(" + pos.x + " " + pos.y + ")");
       tail.forEach((path, k) => {
         path.setAttribute(
@@ -129,33 +156,39 @@
     });
   }
   function loop(now) {
-    if (now - previous >= 32) {
-      if (previous)
-        clock += (Math.min(now - previous, 80) * config.speed) / 1000;
-      previous = now;
-      draw(clock);
-    }
+    const dt = previous ? Math.min(now - previous, 64) / 1000 : 0;
+    previous = now;
+    clock += dt * config.speed;
+    if (zoom || (!cancelled && tour < 8.3)) camera(dt);
+    draw(clock);
     raf = requestAnimationFrame(loop);
   }
   function update() {
     cancelAnimationFrame(raf);
     previous = 0;
-    svg.setAttribute(
-      "viewBox",
-      mobile.matches ? "160 60 1130 1250" : "100 40 1300 1200",
-    );
+    if (quiet.matches) {
+      zoom = 0;
+      cancelled = true;
+    }
+    if (!zoom) svg.setAttribute("viewBox", overview().join(" "));
     draw(clock);
     if (visible && !quiet.matches && !document.hidden)
       raf = requestAnimationFrame(loop);
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const observer = new IntersectionObserver((entries) => {
+    const entry = entries[entries.length - 1];
+    visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+    if (!entry.isIntersecting) {
+      tour = zoom = 0;
+      cancelled = false;
+    }
     update();
-  });
+  }, { threshold: [0, 0.35] });
   observer.observe(host);
   const list = document.querySelector("#trips");
   function highlight(e) {
     const button = e.target.closest("button");
+    if (button && visible) cancelled = true;
     selected = button ? [...list.children].indexOf(button) : -1;
     draw(clock);
   }

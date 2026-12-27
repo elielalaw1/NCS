@@ -172,3 +172,27 @@
     radial-gradient(ellipse 75% 78%, #000 45%, transparent 90%);
   mask-composite: intersect;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #tjenester img.unfold {
+    animation: unfold-photo 1050ms cubic-bezier(.22,.75,.19,1);
+  }
+  #tjenester .slide-in > *,
+  #tjenester details[open] > :is(p,button) {
+    animation: service-copy 740ms cubic-bezier(.2,.7,.2,1) backwards;
+  }
+  #tjenester .slide-in h2 { animation-delay: 80ms; }
+  #tjenester .slide-in .routes { animation-delay: 160ms; }
+}
+@keyframes unfold-photo {
+  from { clip-path: inset(0 43% round 8px); transform: scale(1.045); }
+  to { clip-path: inset(0 round 8px); transform: scale(1); }
+}
+@keyframes service-copy {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tjenester img.await-reveal { clip-path: inset(0 43% round 8px); }
+  #tjenester div.await-reveal:not(:focus-within) { opacity: 0; }
+}

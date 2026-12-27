@@ -207,17 +207,20 @@ function render() {
         detail.ontoggle = () => {
           if (!detail.open) return;
           const photo = one("#tjenester img");
-          photo.src = ["shot6.webp", "shot7.webp", "shot4.webp", "shot5.webp"][
-            i
-          ];
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            photo.animate(
-              [
-                { opacity: 0.55, transform: "scale(.99)" },
-                { opacity: 1, transform: "scale(1)" },
-              ],
-              { duration: 260, easing: "ease-out" },
-            );
+          const src = ["shot6.webp", "shot7.webp", "shot4.webp", "shot5.webp"][i];
+          photo.dataset.request = src;
+          if (photo.getAttribute("src") === src) return;
+          const preload = new Image();
+          preload.src = src;
+          preload.decode().then(() => {
+            if (photo.dataset.request !== src) return;
+            photo.src = src;
+            photo.classList.remove("unfold");
+            void photo.offsetWidth;
+            photo.classList.add("unfold");
+          }).catch(() => {
+            if (photo.dataset.request === src) photo.src = src;
+          });
         };
         detail.open = i === 0;
       }
@@ -357,3 +360,18 @@ dialog.addEventListener("click", (event) => {
   )
     dialog.close();
 });
+
+const serviceReveal = new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.remove("await-reveal");
+    entry.target.classList.add(entry.target.matches("img") ? "unfold" : "slide-in");
+    observer.unobserve(entry.target);
+  }
+}, { threshold: 0.12 });
+document.querySelectorAll("#tjenester > img, #tjenester > div").forEach(
+  element => {
+    element.classList.add("await-reveal");
+    serviceReveal.observe(element);
+  },
+);
