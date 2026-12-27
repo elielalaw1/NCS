@@ -10,8 +10,8 @@
   const config = {
     speed: 1,
     intensity: 0.92,
-    color: "#83d6f5",
-    bridge: "#b4eeff",
+    color: "#c7c7c7",
+    bridge: "#e3e3e3",
     hubs: [
       ["København", 520, 839, -23, -10],
       ["CPH", 601, 927, -22, 42],
@@ -32,11 +32,11 @@
     return node;
   }
   const defs = add("defs", {});
-  const glow = add("radialGradient", { id: "icy" }, defs);
-  add("stop", { offset: "0%", "stop-color": "#bcf4ff" }, glow);
+  const glow = add("radialGradient", { id: "silver" }, defs);
+  add("stop", { offset: "0%", "stop-color": "#e9e9e9" }, glow);
   add(
     "stop",
-    { offset: "100%", "stop-color": "#38bcea", "stop-opacity": 0 },
+    { offset: "100%", "stop-color": "#a3a3a3", "stop-opacity": 0 },
     glow,
   );
   const trails = routes.map((d, i) => {
@@ -67,19 +67,19 @@
       ),
     );
     const head = add("g", { stroke: "none" }, group);
-    add("circle", { r: i === 1 ? 25 : 16, fill: "url(#icy)" }, head);
+    add("circle", { r: i === 1 ? 25 : 16, fill: "url(#silver)" }, head);
     add("circle", { r: i === 1 ? 4 : 3, fill: "white" }, head);
     return { group, base, length, tail, head };
   });
   const pulses = config.hubs.map(([name, x, y, dx, dy]) => {
     const g = add("g", { transform: "translate(" + x + " " + y + ")" });
-    add("circle", { r: 30, fill: "url(#icy)", opacity: 0.4 }, g);
+    add("circle", { r: 30, fill: "url(#silver)", opacity: 0.4 }, g);
     const ring = add(
       "circle",
       { r: 16, stroke: config.color, "stroke-width": 1.8, fill: "none" },
       g,
     );
-    add("circle", { r: 5, fill: "#e5fcff" }, g);
+    add("circle", { r: 5, fill: "#f7f7f7" }, g);
     add(
       "text",
       { x: dx, y: dy, "text-anchor": dx < 0 ? "end" : "start" },

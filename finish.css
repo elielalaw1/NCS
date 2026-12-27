@@ -73,7 +73,7 @@ footer#kontakt { position:relative; isolation:isolate; overflow:hidden; backgrou
     opacity:calc(1 - var(--reveal,0));
   }
   .ignition svg {
-    width:min(96vw, 82svh, 900px);
+    position:absolute; max-width:none;
     opacity:calc(.64 + var(--spark,0) * .36);
     filter:drop-shadow(0 0 3px #cce5ff80) drop-shadow(0 0 16px #9dcaff59);
   }
