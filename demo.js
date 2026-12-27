@@ -82,6 +82,10 @@ document.querySelectorAll(".quotes button").forEach(
     (b.onclick = () => {
       quote = (quote + (i ? 1 : -1) + reviews.length) % reviews.length;
       review();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        for (const el of document.querySelectorAll(".quotes blockquote, .quotes p"))
+          el.animate([{opacity:0,translate:"0 9px"},{opacity:1,translate:"0 0"}],
+                     {duration:460,easing:"ease-out"});
     }),
 );
 const dialog = one("dialog"),
@@ -207,17 +211,23 @@ function render() {
         detail.ontoggle = () => {
           if (!detail.open) return;
           const photo = one("#tjenester img");
-          photo.src = ["shot6.webp", "shot7.webp", "shot4.webp", "shot5.webp"][
-            i
-          ];
-          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            photo.animate(
-              [
-                { opacity: 0.55, transform: "scale(.99)" },
-                { opacity: 1, transform: "scale(1)" },
-              ],
-              { duration: 260, easing: "ease-out" },
-            );
+          const src = ["shot6.webp", "shot7.webp", "shot4.webp", "shot5.webp"][i];
+          const next = new Image();
+          next.onload = () => {
+            if (!detail.isConnected || !detail.open || photo.getAttribute("src") === src) return;
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              const old = photo.cloneNode();
+              old.alt = "";
+              old.className = "outgoing";
+              photo.parentNode.append(old);
+              old.animate([{opacity:1}, {opacity:0}], {duration:520, fill:"forwards"})
+                .finished.then(() => old.remove());
+              photo.animate([{scale:1.055}, {scale:1}], {duration:950, easing:"ease-out"});
+            }
+            photo.loading = "eager";
+            photo.src = src;
+          };
+          next.src = src;
         };
         detail.open = i === 0;
       }
