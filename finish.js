@@ -1,7 +1,6 @@
 (() => {
   const bar = document.querySelector(".bar");
   function navigation() {
-    bar.classList.toggle("glass", scrollY > 24);
     bar.classList.toggle("away", story.getBoundingClientRect().bottom < innerHeight * .85);
   }
   navigation();

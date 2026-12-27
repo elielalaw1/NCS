@@ -1,7 +1,6 @@
 body { background:#f6f5f2 }
 .dark:has(.bar) { position:relative; z-index:8 }
 .dark .bar { position:fixed; background:transparent; border:none; transition:background .35s,transform .35s }
-.dark .bar.glass { background:#0b0d10ab; backdrop-filter:blur(19px); -webkit-backdrop-filter:blur(19px) }
 .dark .bar.away:not(:has(:focus-visible)):not(:has(.open)) { transform:translateY(-105%); visibility:hidden }
 .header nav a:hover, .footlinks a:hover, footer small { color:#c6b89e }
 .service-photo { position:relative; overflow:hidden; border-radius:10px; align-self:center; background:#e4e1dc }
@@ -60,4 +59,29 @@ footer#kontakt { position:relative; isolation:isolate; overflow:hidden; backgrou
 @media(prefers-reduced-motion:no-preference) {
  .ride-arrow { transition:transform .32s ease }
  :is(button,a):hover > .ride-arrow { transform:translate(2px,-2px) }
+}
+
+.dark:has(.header), .dark .header, .header nav:not(.open), .header .menu {
+  background:transparent; border:none; box-shadow:none;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.ignition {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .ignition {
+    position:absolute; inset:0; z-index:4; background:#000;
+    display:grid; place-items:center; pointer-events:none;
+    opacity:calc(1 - var(--reveal,0));
+  }
+  .ignition svg {
+    position:absolute; max-width:none;
+    opacity:calc(.64 + var(--spark,0) * .36);
+    filter:drop-shadow(0 0 3px #cce5ff80) drop-shadow(0 0 16px #9dcaff59);
+  }
+  .dark .bar:not(:focus-within):not(:has(.open)) { opacity:var(--nav-light,0) }
+  .dark .bar.dimmed:not(:focus-within):not(:has(.open)) { pointer-events:none }
+  .story.poster .ignition, .cinema:has(:focus-visible) .ignition {display:none}
+}
+.ignition[hidden] {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .cinema:has(.ignition:not([hidden])) :is(.watch,.dock,.direct-film) {pointer-events:none}
 }

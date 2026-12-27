@@ -252,7 +252,7 @@ watch.onclick = () => {
     schedule();
     return;
   }
-  const index = failed || reduced.matches ? 0 : Number(playhead >= 272 / 546);
+  const index = failed || reduced.matches ? 0 : Number(scrollFilmProgress() >= 272 / 546);
   playFilm(index);
 };
 films.forEach((film, i) => {
@@ -270,7 +270,7 @@ films.forEach((film, i) => {
     if (playback === i) schedule();
   });
   function showReady() {
-    if (i !== (playback >= 0 ? playback : Number(playhead >= 272 / 546)))
+    if (i !== (playback >= 0 ? playback : Number(scrollFilmProgress() >= 272 / 546)))
       return;
     clearTimeout(waitingTimer);
     waiting = false;
@@ -288,13 +288,46 @@ films.forEach((film, i) => {
     }
   });
   film.addEventListener("error", () => {
-    if (i === playback || i === 0 || playhead >= 272 / 546) usePoster();
+    if (i === playback || i === 0 || scrollFilmProgress() >= 272 / 546) usePoster();
   });
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopFilm();
 });
 one("#lang").addEventListener("click", updateWatch);
+const introBar = document.querySelector(".bar");
+const ignition = story.querySelector(".ignition");
+// Match the cover crop of the first frame, including mobile framing.
+const lights = ignition.querySelector("svg");
+function alignLights() {
+  const film = films[0];
+  const box = film.getBoundingClientRect();
+  const scene = ignition.parentElement.getBoundingClientRect();
+  const scale = Math.max(box.width / 960, box.height / 540);
+  const [x,y] = getComputedStyle(film).objectPosition.split(" ").map(parseFloat);
+  Object.assign(lights.style, {
+    width: 960 * scale + "px",
+    height: 540 * scale + "px",
+    left: box.left - scene.left + (box.width - 960 * scale) * x / 100 + "px",
+    top: box.top - scene.top + (box.height - 540 * scale) * y / 100 + "px",
+  });
+}
+new ResizeObserver(alignLights).observe(films[0]);
+addEventListener("resize", alignLights);
+alignLights();
+const introLength = 0.032;
+function scrollFilmProgress() {
+  return clamp((playhead - introLength) / (1 - introLength));
+}
+function revealIntro(p, still) {
+  const reveal = still || playback >= 0 ? 1 : smooth(clamp(playhead / introLength));
+  const nav = still ? 1 : reveal * (1 - smooth(clamp((p - 0.055) / 0.08)));
+  ignition.style.setProperty("--reveal", reveal);
+  ignition.style.setProperty("--spark", smooth(clamp(playhead / 0.012)));
+  ignition.hidden = reveal === 1;
+  introBar.style.setProperty("--nav-light", nav);
+  introBar.classList.toggle("dimmed", nav < 0.1);
+}
 let lastTick = 0;
 let velocity = 0;
 function paint(now = performance.now()) {
@@ -325,7 +358,8 @@ function paint(now = performance.now()) {
   const p =
     playback >= 0
       ? clamp((films[playback].currentTime * 24 + (playback ? 272 : 0)) / 546)
-      : playhead;
+      : scrollFilmProgress();
+  revealIntro(p, still);
   const frame = Math.round(p * 546);
   const active = playback >= 0 ? playback : Number(frame >= 272);
   if (active === 1 && !still && !films[1].hasAttribute("src"))

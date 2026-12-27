@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 64" role="img" aria-label="NCS">
+<style>
+@media (prefers-reduced-motion:no-preference) {
+ .letter { animation: lock .82s cubic-bezier(.16,.82,.22,1) backwards }
+ .c { animation-delay:.105s }
+ .s { animation-delay:.21s }
+ .scan { display:block!important; animation: pass 1.05s .44s cubic-bezier(.36,0,.26,1) both }
+ @keyframes lock {
+  from { opacity:0; transform:translateX(22px); clip-path:inset(0 100% 0 0) }
+  to { opacity:1; transform:translateX(0); clip-path:inset(0) }
+ }
+ @keyframes pass { from { transform:translateX(-90px) } to { transform:translateX(300px) } }
+}
+</style>
+<defs>
+ <linearGradient id="glint">
+  <stop stop-color="#fff" stop-opacity="0"/>
+  <stop offset=".46" stop-color="#fff"/>
+  <stop offset=".5" stop-color="#ffe4af"/>
+  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ </linearGradient>
+ <g id="letters">
+  <path id="n" d="M0 62V2H19L61 43V2H78L78 62H59L17 21V62Z"/>
+  <path id="c" d="M164 2L152 16H118C107 16 101 22 101 32S107 48 118 48H164L152 62H117C96 62 83 50 83 32S96 2 117 2Z"/>
+  <path id="s" d="M249 2L237 16H189C181 16 181 25 189 25H224C251 25 250 62 224 62H160L172 48H222C230 48 230 39 222 39H187C160 39 161 2 187 2Z"/>
+ </g>
+ <clipPath id="cut"><use href="#letters"/></clipPath>
+</defs>
+<g transform="translate(9 0) skewX(-8)" fill="#e1e2df">
+ <use class="letter n" href="#n"/><use class="letter c" href="#c"/><use class="letter s" href="#s"/>
+ <g clip-path="url(#cut)"><path class="scan" fill="url(#glint)" opacity=".92" d="M0 0H66L36 64H-30Z" style="display:none"/></g>
+</g>
+</svg>
