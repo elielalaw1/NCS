@@ -1,8 +1,27 @@
 (() => {
   const bar = document.querySelector(".bar");
+  const quickRide = document.querySelector(".quick-ride");
+  const footer = document.querySelector("#kontakt");
+  let anchor = scrollY;
+  let returning = false;
+  try {
+    returning = localStorage.getItem("ncs:visited") === "1";
+    localStorage.setItem("ncs:visited", "1");
+  } catch { /* The full intro also works without storage. */ }
+  if (returning) { document.body.classList.add("returning"); schedule(); }
   function navigation() {
-    bar.classList.toggle("away", story.getBoundingClientRect().bottom < innerHeight * .85);
+    const y = Math.max(0, scrollY);
+    const inStory = story.getBoundingClientRect().bottom >= innerHeight * .85;
+    if (Math.abs(y - anchor) > 16 || y === 0) {
+      bar.classList.toggle("backtrack", inStory && y < anchor && y > 24);
+      anchor = y;
+    }
+    bar.classList.toggle("away", !inStory);
+    // The cinema and the fleet already have their own booking actions.
+    quickRide.hidden = collection.getBoundingClientRect().bottom > innerHeight * .6 ||
+      footer.getBoundingClientRect().top < innerHeight || dialog.open;
   }
+  dialog.addEventListener("close", navigation);
   navigation();
   addEventListener("scroll", navigation, {passive:true});
   addEventListener("resize", navigation);

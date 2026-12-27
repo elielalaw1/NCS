@@ -325,13 +325,13 @@ function revealIntro(p, still) {
   const spark = smooth(clamp(t / 0.34));
   const reveal = smooth(clamp((t - 0.27) / 0.73));
   const fade = smooth(clamp((t - 0.44) / 0.56));
-  const nav = still ? 1 : reveal * (1 - smooth(clamp((p - 0.055) / 0.08)));
+  const nav = still ? 1 : (document.body.classList.contains("returning") ? 1 : reveal) * (1 - smooth(clamp((p - 0.055) / 0.08)));
   ignition.style.setProperty("--reveal", reveal);
   ignition.style.setProperty("--spark", spark);
   ignition.style.setProperty("--lamp-opacity", (0.64 + 0.36 * spark) * (1 - fade));
   ignition.hidden = reveal === 1;
   // Trigger once per reveal, even if the visitor pauses midway.
-  if (t >= 0.39) introBar.classList.add("lit");
+  if (t >= 0.39 || document.body.classList.contains("returning")) introBar.classList.add("lit");
   else if (t < 0.27) introBar.classList.remove("lit");
   introBar.style.setProperty("--nav-light", nav);
   introBar.classList.toggle("dimmed", nav < 0.1);
