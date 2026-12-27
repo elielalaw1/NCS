@@ -68,13 +68,16 @@ footer#kontakt { position:relative; isolation:isolate; overflow:hidden; backgrou
 .ignition {display:none}
 @media (prefers-reduced-motion:no-preference) {
   .ignition {
-    position:absolute; inset:0; z-index:4; background:#000;
+    position:absolute; inset:0; z-index:4; background:rgb(0 0 0 / calc(1 - var(--reveal,0)));
     display:grid; place-items:center; pointer-events:none;
-    opacity:calc(1 - var(--reveal,0));
+  }
+  .lamp-bloom {opacity:var(--spark,0)}
+  .ignition image {
+    opacity:calc(.34 + var(--spark,0) * .55);
   }
   .ignition svg {
     position:absolute; max-width:none;
-    opacity:calc(.64 + var(--spark,0) * .36);
+    opacity:var(--lamp-opacity,.64);
     filter:drop-shadow(0 0 3px #cce5ff80) drop-shadow(0 0 16px #9dcaff59);
   }
   .dark .bar:not(:focus-within):not(:has(.open)) { opacity:var(--nav-light,0) }

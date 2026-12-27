@@ -315,15 +315,20 @@ function alignLights() {
 new ResizeObserver(alignLights).observe(films[0]);
 addEventListener("resize", alignLights);
 alignLights();
-const introLength = 0.032;
+const introLength = 0.046;
 function scrollFilmProgress() {
   return clamp((playhead - introLength) / (1 - introLength));
 }
 function revealIntro(p, still) {
-  const reveal = still || playback >= 0 ? 1 : smooth(clamp(playhead / introLength));
+  // Let the lamps reach full intensity before the studio lights come up.
+  const t = still || playback >= 0 ? 1 : clamp(playhead / introLength);
+  const spark = smooth(clamp(t / 0.34));
+  const reveal = smooth(clamp((t - 0.27) / 0.73));
+  const fade = smooth(clamp((t - 0.44) / 0.56));
   const nav = still ? 1 : reveal * (1 - smooth(clamp((p - 0.055) / 0.08)));
   ignition.style.setProperty("--reveal", reveal);
-  ignition.style.setProperty("--spark", smooth(clamp(playhead / 0.012)));
+  ignition.style.setProperty("--spark", spark);
+  ignition.style.setProperty("--lamp-opacity", (0.64 + 0.36 * spark) * (1 - fade));
   ignition.hidden = reveal === 1;
   introBar.style.setProperty("--nav-light", nav);
   introBar.classList.toggle("dimmed", nav < 0.1);
