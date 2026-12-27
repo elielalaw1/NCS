@@ -631,7 +631,7 @@
     <link rel="stylesheet" href="demo.css?v=frame2" />
     <link rel="stylesheet" href="drive.css?v=solo1" />
     <link rel="stylesheet" href="coverage.css?v=journey3" />
-    <link rel="stylesheet" href="finish.css" />
+    <link rel="stylesheet" href="finish.css?v=night1" />
     <link rel="stylesheet" href="signature.css" />
   </head>
   <body>
@@ -723,6 +723,21 @@
             value="0"
             aria-label="Præsentation"
           ></progress>
+          <div class="ignition" aria-hidden="true">
+            <svg viewBox="240 175 280 110">
+              <defs>
+                <clipPath id="lenses">
+                  <path d="M262 216 Q283 222 315 233 L299 242 268 237 Q263 232 262 216 M498 216 Q477 222 445 233 L461 242 492 237 Q497 232 498 216"/>
+                </clipPath>
+                <path id="running-light" d="M262 215 Q263 230 269 234 Q265 229 265 219 Q287 224 315 233 Q293 224 262 215"/>
+              </defs>
+              <image href="fleet/295121BE000.webp" width="760" height="427.5" clip-path="url(#lenses)" opacity=".34"/>
+              <g fill="#e2efff">
+                <use href="#running-light"/>
+                <use href="#running-light" transform="translate(760 0) scale(-1 1)"/>
+              </g>
+            </svg>
+          </div>
         </div>
       </section>
       <section id="flaade" class="collection">
@@ -995,10 +1010,10 @@
       </p>
     </dialog>
     <script src="demo.js?v=journey3"></script>
-    <script src="motion.js?v=journey3"></script>
+    <script src="motion.js?v=night1"></script>
     <script src="drive.js?v=journey3"></script>
     <script src="coverage.js?v=journey3"></script>
-    <script src="finish.js"></script>
+    <script src="finish.js?v=night1"></script>
     <script src="signature.js"></script>
   </body>
 </html>

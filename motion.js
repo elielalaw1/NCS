@@ -295,6 +295,17 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopFilm();
 });
 one("#lang").addEventListener("click", updateWatch);
+const introBar = document.querySelector(".bar");
+const ignition = story.querySelector(".ignition");
+function revealIntro(p, still) {
+  const reveal = still || playback >= 0 ? 1 : smooth(clamp(p / 0.032));
+  const nav = still ? 1 : reveal * (1 - smooth(clamp((p - 0.055) / 0.08)));
+  ignition.style.setProperty("--reveal", reveal);
+  ignition.style.setProperty("--spark", smooth(clamp(p / 0.012)));
+  ignition.hidden = reveal === 1;
+  introBar.style.setProperty("--nav-light", nav);
+  introBar.classList.toggle("dimmed", nav < 0.1);
+}
 let lastTick = 0;
 let velocity = 0;
 function paint(now = performance.now()) {
@@ -326,6 +337,7 @@ function paint(now = performance.now()) {
     playback >= 0
       ? clamp((films[playback].currentTime * 24 + (playback ? 272 : 0)) / 546)
       : playhead;
+  revealIntro(p, still);
   const frame = Math.round(p * 546);
   const active = playback >= 0 ? playback : Number(frame >= 272);
   if (active === 1 && !still && !films[1].hasAttribute("src"))
