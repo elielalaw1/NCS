@@ -212,22 +212,28 @@ function render() {
           if (!detail.open) return;
           const photo = one("#tjenester img");
           const src = ["shot6.webp", "shot7.webp", "shot4.webp", "shot5.webp"][i];
-          const next = new Image();
-          next.onload = () => {
-            if (!detail.isConnected || !detail.open || photo.getAttribute("src") === src) return;
+          photo.dataset.request = src;
+          if (photo.getAttribute("src") === src) return;
+          const preload = new Image();
+          preload.src = src;
+          preload.decode().then(() => {
+            if (!detail.isConnected || photo.dataset.request !== src) return;
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
               const old = photo.cloneNode();
               old.alt = "";
               old.className = "outgoing";
               photo.parentNode.append(old);
-              old.animate([{opacity:1}, {opacity:0}], {duration:520, fill:"forwards"})
+              old.animate([{opacity:1}, {opacity:0}], {duration:420, fill:"forwards"})
                 .finished.then(() => old.remove());
-              photo.animate([{scale:1.055}, {scale:1}], {duration:950, easing:"ease-out"});
             }
             photo.loading = "eager";
             photo.src = src;
-          };
-          next.src = src;
+            photo.classList.remove("unfold");
+            void photo.offsetWidth;
+            photo.classList.add("unfold");
+          }).catch(() => {
+            if (photo.dataset.request === src) photo.src = src;
+          });
         };
         detail.open = i === 0;
       }
@@ -367,3 +373,18 @@ dialog.addEventListener("click", (event) => {
   )
     dialog.close();
 });
+
+const serviceReveal = new IntersectionObserver((entries, observer) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.remove("await-reveal");
+    entry.target.classList.add(entry.target.matches("img") ? "unfold" : "slide-in");
+    observer.unobserve(entry.target);
+  }
+}, { threshold: 0.12 });
+document.querySelectorAll("#tjenester .service-photo img, #tjenester > div:not(.service-photo)").forEach(
+  element => {
+    element.classList.add("await-reveal");
+    serviceReveal.observe(element);
+  },
+);
